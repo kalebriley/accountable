@@ -1,4 +1,4 @@
-Phase 1 of the build is done: the backend, the frontend and the tests run together. The app is one page that shows whether it can reach its backend.
+The build is under way. The backend has all its records and rules. The app itself is still one page that shows whether it can reach its backend.
 
 - **Intent**: agreed, in [intent.md](intent.md)
 - **Spec**: agreed, in [spec.md](spec.md)
@@ -8,7 +8,7 @@ Phase 1 of the build is done: the backend, the frontend and the tests run togeth
 ## Build
 
 - [x] Phase 1: a thin slice that runs
-- [ ] Phase 2a: records and rules
+- [x] Phase 2a: records and rules
 - [ ] Phase 2b: dashboard figures and sample data
 - [ ] Phase 3: the look and the three lists
 - [ ] Phase 4: record pages and timelines
@@ -16,7 +16,7 @@ Phase 1 of the build is done: the backend, the frontend and the tests run togeth
 - [ ] Phase 6: dashboard
 - [ ] Phase 7: prove it
 
-Next: build phase 2a.
+Next: build phase 2b.
 
 ## Running it
 
