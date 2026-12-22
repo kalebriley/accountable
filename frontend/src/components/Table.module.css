@@ -142,3 +142,7 @@
   gap: 4px;
   color: var(--text);
 }
+
+.empty {
+  color: var(--quiet-text);
+}

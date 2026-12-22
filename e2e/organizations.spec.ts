@@ -63,3 +63,38 @@ test("deleting an organization keeps its contacts and deals", async ({ page }) =
   await expect(row(page, "Elena Sorokin")).toBeVisible();
   await expect(row(page, "Elena Sorokin")).not.toContainText("Calder");
 });
+
+test("contacts and deals added from an organization's page are linked to it", async ({ page }) => {
+  await page.goto("/organizations");
+  await page.getByRole("link", { name: "Juniper Foods" }).click();
+
+  await button(page, "Add contact").click();
+  await expect(page.getByLabel("Organization")).toHaveValue(/\d+/);
+  await page.getByLabel("Name").fill("Zoe Quill");
+  await dialog(page).getByRole("button", { name: "Add contact" }).click();
+  await page.getByRole("link", { name: "Zoe Quill" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Zoe Quill" })).toBeVisible();
+
+  await button(page, "Add deal").click();
+  await page.getByLabel("Name").fill("Zebra signs");
+  await page.getByLabel("Value in US dollars").fill("1200");
+  await dialog(page).getByRole("button", { name: "Add deal" }).click();
+  await expect(row(page, "Zebra signs")).toBeVisible();
+
+  await page.getByRole("link", { name: "Juniper Foods" }).click();
+  await expect(row(page, "Zebra signs")).toContainText("$1,200");
+  await expect(row(page, "Zoe Quill")).toContainText("Lead");
+
+  // Deleting from a page goes back to the list
+  await page.getByRole("link", { name: "Zebra signs" }).click();
+  await button(page, "Delete").click();
+  await button(page, "Delete deal").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Deals" })).toBeVisible();
+  await expect(page.getByText("40 deals")).toBeVisible();
+});
+
+test("a record that has gone says so", async ({ page, expectError }) => {
+  expectError({ url: "/api/organizations/9999", status: 404 });
+  await page.goto("/organizations/9999");
+  await expect(page.getByText("Nothing here")).toBeVisible();
+});

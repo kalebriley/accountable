@@ -1,4 +1,4 @@
-The build is under way. The backend is complete, with its sample data. Organizations, contacts and deals can be listed, searched, added, edited and deleted. The record pages, pipeline and dashboard are still to come.
+The build is under way. The backend is complete, with its sample data. Organizations, contacts and deals have their lists and pages, and activities can be logged and followed up. The pipeline and dashboard are still to come.
 
 - **Intent**: agreed, in [intent.md](intent.md)
 - **Spec**: agreed, in [spec.md](spec.md)
@@ -11,12 +11,12 @@ The build is under way. The backend is complete, with its sample data. Organizat
 - [x] Phase 2a: records and rules
 - [x] Phase 2b: dashboard figures and sample data
 - [x] Phase 3: the look and the three lists
-- [ ] Phase 4: record pages and timelines
+- [x] Phase 4: record pages and timelines
 - [ ] Phase 5: pipeline
 - [ ] Phase 6: dashboard
 - [ ] Phase 7: prove it
 
-Next: build phase 4.
+Next: build phase 5.
 
 ## Running it
 

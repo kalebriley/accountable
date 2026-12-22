@@ -1,0 +1,97 @@
+.entry {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.icon[data-kind="stage_change"] {
+  background: var(--marigold-tint);
+  color: var(--marigold-text);
+}
+
+.icon[data-kind="call"] {
+  background: var(--sea-green-tint);
+  color: var(--sea-green-text);
+}
+
+.icon[data-kind="email"] {
+  background: var(--cerulean-tint);
+  color: var(--cerulean-text);
+}
+
+.icon[data-kind="note"] {
+  background: var(--coral-tint);
+  color: var(--coral-text);
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.words p {
+  overflow-wrap: anywhere;
+  font-size: 14.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.words .change {
+  font-weight: 600;
+}
+
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--quiet-text);
+  font-size: 13px;
+}
+
+.followUp {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 14px 0 12px;
+  border-radius: 10px;
+  background: var(--page);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.followUp input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #04785a;
+}
+
+.followUp[data-overdue="true"] {
+  background: var(--raspberry-tint);
+  color: var(--raspberry-text);
+}
+
+.buttons {
+  display: flex;
+}
+
+.empty {
+  color: var(--quiet-text);
+}

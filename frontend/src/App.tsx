@@ -7,8 +7,11 @@ import { Layout } from "./components/Layout";
 import { MessageProvider } from "./components/Message";
 import { PageHeading } from "./components/PageHeading";
 import { EmptyState } from "./components/States";
+import { ContactPage } from "./features/contacts/ContactPage";
 import { ContactsPage } from "./features/contacts/ContactsPage";
+import { DealPage } from "./features/deals/DealPage";
 import { DealsPage } from "./features/deals/DealsPage";
+import { OrganizationPage } from "./features/organizations/OrganizationPage";
 import { OrganizationsPage } from "./features/organizations/OrganizationsPage";
 
 const routes: RouteObject[] = [
@@ -17,8 +20,11 @@ const routes: RouteObject[] = [
     children: [
       { path: "/", element: <PageHeading title="Dashboard" /> },
       { path: "/organizations", element: <OrganizationsPage /> },
+      { path: "/organizations/:id", element: <OrganizationPage /> },
       { path: "/contacts", element: <ContactsPage /> },
+      { path: "/contacts/:id", element: <ContactPage /> },
       { path: "/deals", element: <DealsPage /> },
+      { path: "/deals/:id", element: <DealPage /> },
       { path: "/pipeline", element: <PageHeading title="Pipeline" /> },
       { path: "*", element: <NotFoundPage /> },
     ],
