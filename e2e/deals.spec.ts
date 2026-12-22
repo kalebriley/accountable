@@ -38,6 +38,9 @@ test("add, find, sort, edit and delete a deal", async ({ page }) => {
   await expect(dialog(page)).toContainText(
     "Its 1 stage change will be deleted too. Juniper Foods and Diego Ramos will be kept.",
   );
+  await button(page, "Cancel").click();
+  await expect(added).toBeVisible();
+  await button(page, "Delete Zebra signs").click();
   await button(page, "Delete deal").click();
   await expect(page.getByText("Nothing matches your search.")).toBeVisible();
   expect(await names(page)).toEqual([]);

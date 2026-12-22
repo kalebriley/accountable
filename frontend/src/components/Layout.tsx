@@ -31,7 +31,7 @@ export function Layout() {
           ))}
         </nav>
       </aside>
-      <main className={styles.main}>
+      <main className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
       <ScrollRestoration />

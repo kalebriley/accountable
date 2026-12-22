@@ -1,4 +1,4 @@
-Every part of the app is built. The last phase checks all of it.
+The MVP is built and checked: dashboard, organizations, contacts, deals and pipeline, on this computer with its own database.
 
 - **Intent**: agreed, in [intent.md](intent.md)
 - **Spec**: agreed, in [spec.md](spec.md)
@@ -14,9 +14,9 @@ Every part of the app is built. The last phase checks all of it.
 - [x] Phase 4: record pages and timelines
 - [x] Phase 5: pipeline
 - [x] Phase 6: dashboard
-- [ ] Phase 7: prove it
+- [x] Phase 7: prove it
 
-Next: build phase 7.
+Next: nothing is planned. It has only been run on a Mac, so Windows and Linux are still to be tried.
 
 ## Running it
 

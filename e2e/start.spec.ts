@@ -1,6 +1,6 @@
 import { test as withServers } from "@playwright/test";
 import { Servers } from "./servers";
-import { button, dialog, expect, names, row, search, test } from "./support";
+import { button, dialog, expect, names, resetData, row, search, test } from "./support";
 
 const SECTIONS = ["Dashboard", "Organizations", "Contacts", "Deals", "Pipeline"];
 
@@ -25,6 +25,16 @@ test("an address that doesn't exist says so", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });
 
+test("the reset command brings back the sample data while the app is open", async ({ page, servers }) => {
+  await page.goto("/organizations");
+  await button(page, "Delete Calder Logistics").click();
+  await button(page, "Delete organization").click();
+  await expect(row(page, "Calder Logistics")).toHaveCount(0);
+  resetData(servers.database);
+  await page.reload();
+  await expect(row(page, "Calder Logistics")).toBeVisible();
+});
+
 const ownServers = withServers.extend<{ servers: Servers }>({
   servers: async ({}, use, { parallelIndex }) => {
     const servers = new Servers(50 + parallelIndex);
@@ -38,7 +48,16 @@ const ownServers = withServers.extend<{ servers: Servers }>({
 });
 
 ownServers("a new database has sample data, and changes last after a restart", async ({ page, servers }) => {
-  await page.goto(`${servers.url}/organizations`);
+  await page.goto(servers.url);
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent activity" }).getByRole("listitem")).toHaveCount(5);
+  await page.getByRole("link", { name: "Pipeline" }).click();
+  await expect(page.getByRole("article")).toHaveCount(40);
+  await page.getByRole("link", { name: "Deals" }).click();
+  await expect(page.getByText("1 to 12 of 40")).toBeVisible();
+  await page.getByRole("link", { name: "Contacts" }).click();
+  await expect(page.getByText("1 to 12 of 24")).toBeVisible();
+  await page.getByRole("link", { name: "Organizations" }).click();
   await expect(page.getByText("1 to 12 of 12")).toBeVisible();
 
   await button(page, "Add organization").click();

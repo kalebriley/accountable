@@ -111,9 +111,42 @@ test("a deal added from a column goes to its top, and a click opens a card's dea
   await button(page, "Add deal to Negotiation").click();
   await page.getByLabel("Name").fill("Zebra signs");
   await page.getByLabel("Value in US dollars").fill("5000");
+  await page.getByLabel("Expected close date").fill("2020-01-31");
   await dialog(page).getByRole("button", { name: "Add deal" }).click();
   await expect(card(page, "Zebra signs")).toContainText("75%");
+  await expect(card(page, "Zebra signs")).toContainText("Late");
   expect((await cards(page, "Negotiation"))[0]).toBe("Zebra signs");
   await page.getByRole("link", { name: "Zebra signs" }).click();
   await expect(page.getByText("Negotiation, now")).toBeVisible();
+});
+
+test("quick moves are saved one at a time, in order", async ({ page }) => {
+  await openBoard(page);
+  const [name] = await cards(page, "New");
+  let [saving, most] = [0, 0];
+  const sent: string[] = [];
+  await page.route("**/move", async (route) => {
+    most = Math.max(most, ++saving);
+    sent.push(route.request().postDataJSON().stage);
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    const response = await route.fetch();
+    saving--;
+    await route.fulfill({ response });
+  });
+
+  await card(page, name!).focus();
+  for (let times = 0; times < 3; times++) {
+    for (const key of ["Space", "ArrowRight", "Space"]) await page.keyboard.press(key);
+  }
+  await expect.poll(async () => (await cards(page, "Negotiation"))[0]).toBe(name);
+  await expect.poll(() => sent).toEqual(["Qualified", "Proposal", "Negotiation"]);
+  await expect.poll(() => saving).toBe(0);
+  expect(most).toBe(1);
+
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  await expect(card(page, name!)).toBeVisible();
+  expect((await cards(page, "Negotiation"))[0]).toBe(name);
+  await page.getByRole("link", { name: name! }).click();
+  await expect(page.getByText(/^Moved from/)).toHaveCount(3);
 });

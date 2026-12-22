@@ -63,6 +63,7 @@ Unit tests sit beside the files they test, as `*.test.ts` or `*.test.tsx`.
 | `e2e/start.spec.ts` | First start, every section, restart, backend stopped. Uses `servers.ts` |
 | `e2e/organizations.spec.ts`, `contacts.spec.ts`, `deals.spec.ts` | Add, search, sort, edit, delete |
 | `e2e/pipeline.spec.ts` | Dragging, order, totals |
+| `e2e/keyboard.spec.ts` | Dialogs hold the focus, and give it back |
 | `e2e/activities.spec.ts` | Timelines and follow-ups |
 | `e2e/dashboard.spec.ts` | Figures after changes |
 
@@ -181,61 +182,61 @@ Riskiest first.
 
 ### Backend tests
 
-- [ ] **Stages**: each stage's usual probability; one sent by hand is kept; one set earlier is replaced on the next move
-- [ ] **Close date**: Won and Lost set today; a date sent by hand is kept; a future date is refused; moving back out keeps the date
-- [ ] **Late**: yesterday is late, today isn't, no date isn't, a closed deal isn't
-- [ ] **Furthest stage**: rises, never falls, and isn't changed by Lost
-- [ ] **Stage history**: one entry per change of stage, none for a move within a column or a new deal
-- [ ] **Together or not at all**: a failure part-way through a stage change saves nothing
-- [ ] **Card order**: to the top, middle and bottom, in the same column and another; no gaps or repeats after a move, add, delete or edit
-- [ ] **Deleting**: each row of the table in spec 1.7
-- [ ] **Activities**: exactly one of contact and deal; stage changes can't be edited or deleted
-- [ ] **Timelines**: newest first; a contact's includes the entries of deals where they're the main contact, and no others
-- [ ] **Follow-ups**: yesterday is overdue, today is upcoming, done is gone; they stay when the deal closes
-- [ ] **Dashboard**: every figure worked out by hand for a small set, including a month with no sales, the 12-month edge and a lost deal in the funnel
-- [ ] **Checks**: each rule in spec 1.9, with its field and message
-- [ ] **Sample data**: covers every status, stage and industry spread the spec asks for; fills a new database once; a restart changes nothing; the reset restores it
+- [x] **Stages**: each stage's usual probability; one sent by hand is kept; one set earlier is replaced on the next move
+- [x] **Close date**: Won and Lost set today; a date sent by hand is kept; a future date is refused; moving back out keeps the date
+- [x] **Late**: yesterday is late, today isn't, no date isn't, a closed deal isn't
+- [x] **Furthest stage**: rises, never falls, and isn't changed by Lost
+- [x] **Stage history**: one entry per change of stage, none for a move within a column or a new deal
+- [x] **Together or not at all**: a failure part-way through a stage change saves nothing
+- [x] **Card order**: to the top, middle and bottom, in the same column and another; no gaps or repeats after a move, add, delete or edit
+- [x] **Deleting**: each row of the table in spec 1.7
+- [x] **Activities**: exactly one of contact and deal; stage changes can't be edited or deleted
+- [x] **Timelines**: newest first; a contact's includes the entries of deals where they're the main contact, and no others
+- [x] **Follow-ups**: yesterday is overdue, today is upcoming, done is gone; they stay when the deal closes
+- [x] **Dashboard**: every figure worked out by hand for a small set, including a month with no sales, the 12-month edge and a lost deal in the funnel
+- [x] **Checks**: each rule in spec 1.9, with its field and message
+- [x] **Sample data**: covers every status, stage and industry spread the spec asks for; fills a new database once; a restart changes nothing; the reset restores it
 
 ### Frontend tests
 
-- [ ] Money and dates are formatted as the spec shows, with no change of day in any time zone
-- [ ] `DataTable`: search ignores case, sort goes both ways with empty values last, pages, and nothing found
-- [ ] Forms: only changed fields are sent, errors show beside their fields, and nothing typed is lost
-- [ ] Choosing a stage updates the probability and close date shown
-- [ ] `board.ts`: order and totals after every kind of move, and back to the start if a save fails
-- [ ] Delete dialogs give the right numbers
-- [ ] Empty lists, timelines and charts say so and offer the next step
+- [x] Money and dates are formatted as the spec shows, with no change of day in any time zone
+- [x] `DataTable`: search ignores case, sort goes both ways with empty values last, pages, and nothing found
+- [x] Forms: only changed fields are sent, errors show beside their fields, and nothing typed is lost
+- [x] Choosing a stage updates the probability and close date shown
+- [x] `board.ts`: order and totals after every kind of move, and back to the start if a save fails
+- [x] Delete dialogs give the right numbers
+- [x] Empty lists, timelines and charts say so and offer the next step
 
 ### End-to-end tests
 
-- [ ] A new database opens on the dashboard, and every section has data
-- [ ] Changes are still there after a refresh, and after the backend is stopped and started
-- [ ] Organizations, contacts and deals: add, search, sort, edit, cancel a delete, delete
-- [ ] Filter contacts by status, together with a search, and follow the links between records
-- [ ] Add a contact and a deal from an organization's page, with the organization filled in
-- [ ] Delete a record from its own page, and land on its table
-- [ ] Open a record's address directly, and use the browser's Back button
-- [ ] Drag a deal to another column: its stage, probability and both sets of totals change, and the Deals list agrees
-- [ ] Drag a card up and down its own column, and move one by keyboard, then refresh
-- [ ] Add a deal from a column, and see a late deal marked in the table and on its card
-- [ ] A failed save puts the card back and says why
-- [ ] With the backend stopped, a page says so and offers to try again
-- [ ] Log, edit and delete an activity on a contact and on a deal
-- [ ] Mark a follow-up done from the dashboard and from a timeline
-- [ ] Mark a deal won, and see the dashboard's figures and recent activity change
-- [ ] The reset command brings back the sample data
-- [ ] No request leaves the computer, and there are no console errors except those a test expects
+- [x] A new database opens on the dashboard, and every section has data
+- [x] Changes are still there after a refresh, and after the backend is stopped and started
+- [x] Organizations, contacts and deals: add, search, sort, edit, cancel a delete, delete
+- [x] Filter contacts by status, together with a search, and follow the links between records
+- [x] Add a contact and a deal from an organization's page, with the organization filled in
+- [x] Delete a record from its own page, and land on its table
+- [x] Open a record's address directly, and use the browser's Back button
+- [x] Drag a deal to another column: its stage, probability and both sets of totals change, and the Deals list agrees
+- [x] Drag a card up and down its own column, and move one by keyboard, then refresh
+- [x] Add a deal from a column, and see a late deal marked in the table and on its card
+- [x] A failed save puts the card back and says why
+- [x] With the backend stopped, a page says so and offers to try again
+- [x] Log, edit and delete an activity on a contact and on a deal
+- [x] Mark a follow-up done from the dashboard and from a timeline
+- [x] Mark a deal won, and see the dashboard's figures and recent activity change
+- [x] The reset command brings back the sample data
+- [x] No request leaves the computer, and there are no console errors except those a test expects
 
 ### By hand
 
 One walkthrough in Chrome, as a salesperson would work:
 
-- [ ] Start from a new database with the documented commands
-- [ ] Add an organization, a lead there and a deal with them
-- [ ] Log a call with a follow-up for tomorrow, and find it on the dashboard
-- [ ] Drag the deal through each stage to Won, and check the dashboard after
-- [ ] Edit and delete one of each kind of record, reading every message
-- [ ] Turn off the internet, restart, and check the fonts and every screen
-- [ ] Use the app by keyboard alone: menu, a table, a form, a dialog and the pipeline
-- [ ] Compare all nine screens with the design at 1440px, and check them at 1280px
-- [ ] Find no errors in the browser's console
+- [x] Start from a new database with the documented commands
+- [x] Add an organization, a lead there and a deal with them
+- [x] Log a call with a follow-up for tomorrow, and find it on the dashboard
+- [x] Drag the deal through each stage to Won, and check the dashboard after
+- [x] Edit and delete one of each kind of record, reading every message
+- [x] Turn off the internet, restart, and check the fonts and every screen
+- [x] Use the app by keyboard alone: menu, a table, a form, a dialog and the pipeline
+- [x] Compare all nine screens with the design at 1440px, and check them at 1280px
+- [x] Find no errors in the browser's console

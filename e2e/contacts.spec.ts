@@ -24,6 +24,9 @@ test("add, find, sort, edit and delete a contact", async ({ page }) => {
   await expect(row(page, "Zoe Quill")).toContainText("Juniper Foods");
 
   await button(page, "Delete Zoe Quill").click();
+  await button(page, "Cancel").click();
+  await expect(row(page, "Zoe Quill")).toBeVisible();
+  await button(page, "Delete Zoe Quill").click();
   await button(page, "Delete contact").click();
   await expect(row(page, "Zoe Quill")).toHaveCount(0);
 });

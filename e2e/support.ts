@@ -18,7 +18,10 @@ interface ExpectedError {
   status: number;
 }
 
-/** Fails any test that leaves an error in the browser's console, unless the test said to expect it. */
+/**
+ * Fails any test that leaves an error in the browser's console, unless the test said to expect it,
+ * or that asks another computer for anything.
+ */
 export const test = base.extend<
   { expectError: (error: ExpectedError) => void },
   { servers: Servers }
@@ -48,6 +51,11 @@ export const test = base.extend<
         found.push({ text: message.text(), url: message.location().url });
       });
       page.on("pageerror", (error) => found.push({ text: String(error), url: "" }));
+      const outside: string[] = [];
+      page.on("request", (request) => {
+        const { protocol, hostname } = new URL(request.url());
+        if (protocol.startsWith("http") && hostname !== "127.0.0.1") outside.push(request.url());
+      });
 
       await use((error) => expected.push(error));
 
@@ -56,6 +64,7 @@ export const test = base.extend<
           !expected.some((error) => url.includes(error.url) && text.includes(`status of ${error.status}`)),
       );
       expect(unexpected, "errors in the browser's console").toEqual([]);
+      expect(outside, "requests to other computers").toEqual([]);
     },
     { auto: true },
   ],

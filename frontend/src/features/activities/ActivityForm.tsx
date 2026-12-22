@@ -3,6 +3,7 @@ import type { Activity, ActivityKind } from "../../api/types";
 import { DeleteDialog } from "../../components/DeleteDialog";
 import { FormDialog } from "../../components/Dialog";
 import { Choice, Fields, TextArea, TextField } from "../../components/Field";
+import { Icon } from "../../components/Icon";
 import { useMessage } from "../../components/Message";
 import { toPlainDateTime } from "../../lib/format";
 import { useForm } from "../../lib/useForm";
@@ -11,6 +12,7 @@ import { useForm } from "../../lib/useForm";
 export type About = { contact_id: number } | { deal_id: number };
 
 export const KINDS: Record<ActivityKind, string> = { note: "Note", call: "Call", email: "Email" };
+const KIND_NAMES = Object.keys(KINDS) as ActivityKind[];
 
 interface ActivityFormProps {
   /** The one to edit. Leave it out to log one. */
@@ -64,7 +66,15 @@ export function ActivityForm({ activity, about, onClose }: ActivityFormProps) {
         stretch
         value={form.values.kind}
         onChange={(kind) => form.change("kind", kind)}
-        options={Object.entries(KINDS).map(([value, label]) => ({ value, label }))}
+        options={KIND_NAMES.map((kind) => ({
+          value: kind as string,
+          label: (
+            <>
+              <Icon name={kind} />
+              {KINDS[kind]}
+            </>
+          ),
+        }))}
       />
       <Fields>
         <TextArea label="What happened" wide {...form.field("description")} />

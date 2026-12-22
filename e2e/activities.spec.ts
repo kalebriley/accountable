@@ -48,3 +48,26 @@ test("changing a deal's stage on its page adds to its timeline", async ({ page }
   await expect(page.getByText("Lost, now")).toBeVisible();
   await expect(page.getByText("Moved from Proposal to Lost")).toBeVisible();
 });
+
+test("log, edit and delete an activity on a contact", async ({ page }) => {
+  await page.goto("/contacts");
+  await search(page, "diego");
+  await page.getByRole("link", { name: "Diego Ramos" }).click();
+  await button(page, "Log activity").click();
+  await page.getByLabel("What happened").fill("Met at the market.");
+  await dialog(page).getByRole("button", { name: "Log activity" }).click();
+
+  const entry = page.getByRole("listitem").filter({ hasText: "Met at the market." });
+  await expect(entry).toContainText("Note, ");
+  await entry.getByRole("button", { name: "Edit activity" }).click();
+  await dialog(page).getByRole("button", { name: "Email" }).click();
+  await button(page, "Save").click();
+  await expect(entry).toContainText("Email, ");
+
+  await entry.getByRole("button", { name: "Delete activity" }).click();
+  await button(page, "Cancel").click();
+  await expect(entry).toBeVisible();
+  await entry.getByRole("button", { name: "Delete activity" }).click();
+  await dialog(page).getByRole("button", { name: "Delete activity" }).click();
+  await expect(entry).toHaveCount(0);
+});

@@ -1,5 +1,5 @@
 import { Dialog as Radix } from "radix-ui";
-import type { FormEvent, ReactNode, Ref } from "react";
+import { type FormEvent, type ReactNode, type Ref, useState } from "react";
 import { Button, IconButton } from "./Button";
 import styles from "./Dialog.module.css";
 
@@ -11,6 +11,15 @@ interface DialogProps {
 
 /** A dialog over the page. Radix holds the focus, and closes it with Escape. */
 export function Dialog({ title, onClose, children }: DialogProps) {
+  const [opener] = useState(() => document.activeElement);
+
+  /** Gives the focus back to what opened this, or to the page if that has been deleted. */
+  function returnFocus(event: Event) {
+    event.preventDefault();
+    const target = opener?.isConnected ? opener : document.querySelector("main");
+    if (target instanceof HTMLElement) target.focus();
+  }
+
   return (
     <Radix.Root open onOpenChange={(open) => !open && onClose()}>
       <Radix.Portal>
@@ -20,6 +29,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
             aria-describedby={undefined}
             // A stray click outside must not lose what's been typed
             onInteractOutside={(event) => event.preventDefault()}
+            onCloseAutoFocus={returnFocus}
           >
             <div className={styles.top}>
               <Radix.Title className={styles.title}>{title}</Radix.Title>
