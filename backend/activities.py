@@ -53,6 +53,21 @@ def contact_timeline(connection: Connection, contact_id: int) -> list[dict[str, 
     )
 
 
+def open_follow_ups(connection: Connection) -> list[dict[str, Any]]:
+    """Follow-ups that aren't done, with the earliest first, so overdue ones lead."""
+    return fetch(
+        connection,
+        query()
+        .where(activities.c.follow_up_date.is_not(None), activities.c.done.is_(False))
+        .order_by(None)
+        .order_by(activities.c.follow_up_date, activities.c.id),
+    )
+
+
+def latest(connection: Connection, count: int) -> list[dict[str, Any]]:
+    return fetch(connection, query().limit(count))
+
+
 def get(connection: Connection, activity_id: int) -> dict[str, Any]:
     found = fetch(connection, query().where(activities.c.id == activity_id))
     if not found:

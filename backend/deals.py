@@ -97,15 +97,16 @@ def _place(connection: Connection, deal_id: int, position: int) -> None:
     _renumber(connection, others)
 
 
-def add(connection: Connection, fields: dict[str, Any]) -> int:
+def add(connection: Connection, fields: dict[str, Any], when: datetime | None = None) -> int:
+    when = when or clock.now()
     organizations.check_exists(connection, fields.get("organization_id"))
     contacts.check_exists(connection, fields.get("contact_id"))
     stage = fields["stage"]
     values = {"probability": USUAL_PROBABILITY[stage], **fields}
     if not is_open(stage) and values.get("close_date") is None:
-        values["close_date"] = clock.today()
+        values["close_date"] = clock.local_date(when)
     _check_close_date(stage, values.get("close_date"))
-    values |= {"furthest_stage": furthest("New", stage), "position": TOP, "created_at": clock.now()}
+    values |= {"furthest_stage": furthest("New", stage), "position": TOP, "created_at": when}
     deal_id = connection.execute(insert(deals).values(values)).inserted_primary_key[0]
     _place(connection, deal_id, TOP)
     return deal_id

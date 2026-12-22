@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from fastapi.testclient import TestClient
 
-from backend import clock
+from backend import clock, seed
 from backend.main import app
 
 NEW_YORK = ZoneInfo("America/New_York")
@@ -63,6 +63,7 @@ def database(tmp_path, monkeypatch):
     """A new, empty database for every test, so no test can touch real data."""
     path = tmp_path / "test.db"
     monkeypatch.setenv("ACCOUNTABLE_DB", str(path))
+    monkeypatch.setattr(seed, "fill", lambda connection: None)
     return path
 
 

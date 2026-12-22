@@ -5,8 +5,6 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy import URL, Connection, Engine, create_engine, event
 
-from backend.tables import metadata
-
 
 def open_database(path: Path) -> Engine:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -24,11 +22,6 @@ def open_database(path: Path) -> Engine:
         connection.exec_driver_sql("BEGIN IMMEDIATE")
 
     return engine
-
-
-def prepare(engine: Engine) -> None:
-    with engine.begin() as connection:
-        metadata.create_all(connection)
 
 
 def _connection(request: Request) -> Iterator[Connection]:

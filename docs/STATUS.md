@@ -1,4 +1,4 @@
-The build is under way. The backend has all its records and rules. The app itself is still one page that shows whether it can reach its backend.
+The build is under way. The backend is complete, with its sample data. The app itself is still one page that shows whether it can reach its backend.
 
 - **Intent**: agreed, in [intent.md](intent.md)
 - **Spec**: agreed, in [spec.md](spec.md)
@@ -9,14 +9,14 @@ The build is under way. The backend has all its records and rules. The app itsel
 
 - [x] Phase 1: a thin slice that runs
 - [x] Phase 2a: records and rules
-- [ ] Phase 2b: dashboard figures and sample data
+- [x] Phase 2b: dashboard figures and sample data
 - [ ] Phase 3: the look and the three lists
 - [ ] Phase 4: record pages and timelines
 - [ ] Phase 5: pipeline
 - [ ] Phase 6: dashboard
 - [ ] Phase 7: prove it
 
-Next: build phase 2b.
+Next: build phase 3.
 
 ## Running it
 
@@ -24,4 +24,6 @@ You need Node 24 or later, uv and Google Chrome (for the tests). Run `npm instal
 
 - `npm run dev` starts the app. Open http://127.0.0.1:5173. Ctrl+C stops it
 - `npm test` runs all the tests. It uses its own ports, so the app can stay open
-- `npm run seed` does nothing yet. It will reset the data from phase 2b
+- `npm run seed` resets everything to the sample data. The app can stay open: refresh the page afterwards
+
+The data is in `data/accountable.db`. It's filled with the sample data the first time the app starts.
