@@ -1,0 +1,38 @@
+:root {
+  /* Brand */
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+
+  /* Brand colors that are dark enough for small text, and tints to go behind it */
+  --sea-green-text: #04664c;
+  --sea-green-tint: #ddf8f0;
+  --marigold-text: #7a4f00;
+  --marigold-tint: #fff1d3;
+  --coral-text: #963a19;
+  --coral-tint: #fde6df;
+  --cerulean-text: #0b6686;
+  --cerulean-tint: #dceef4;
+  --raspberry-text: #b81c45;
+  --raspberry-tint: #fde3e9;
+  --midnight-tint: #dce5e8;
+  --gray: #8fa3ab;
+  --gray-tint: #edf1f2;
+
+  /* Surfaces and text */
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --column: #e3eaec;
+  --line: #e3eaec;
+  --quiet-button: #e1e9eb;
+  --text: var(--midnight);
+  --quiet-text: #4a6572;
+
+  --sans: "Instrument Sans Variable", Arial, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono Variable", Menlo, Consolas, monospace;
+}

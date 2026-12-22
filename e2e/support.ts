@@ -1,19 +1,73 @@
-import { test as base, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { test as base, expect, type Page } from "@playwright/test";
+import { Servers } from "./servers";
 
 export { expect };
 
-/** Fails any test that leaves an error in the browser's console. */
-export const test = base.extend<{ consoleErrors: string[] }>({
-  consoleErrors: [
-    async ({ page }, use) => {
-      const errors: string[] = [];
+/** Puts the test database back to the sample data, with the same command a user would run. */
+export function resetData(database: string) {
+  execFileSync("uv", ["run", "python", "-m", "backend.seed"], {
+    env: { ...process.env, ACCOUNTABLE_DB: database },
+  });
+}
+
+interface ExpectedError {
+  /** Part of the address that failed. */
+  url: string;
+  /** The status it answers with. */
+  status: number;
+}
+
+/** Fails any test that leaves an error in the browser's console, unless the test said to expect it. */
+export const test = base.extend<
+  { expectError: (error: ExpectedError) => void },
+  { servers: Servers }
+>({
+  // Each worker has its own copy of the app, so tests can run side by side
+  servers: [
+    async ({}, use, { parallelIndex }) => {
+      const servers = new Servers(parallelIndex);
+      try {
+        await servers.start();
+        await use(servers);
+      } finally {
+        await servers.stop();
+      }
+    },
+    { scope: "worker" },
+  ],
+  baseURL: ({ servers }, use) => use(servers.url),
+
+  expectError: [
+    async ({ page, servers }, use) => {
+      resetData(servers.database);
+      const expected: ExpectedError[] = [];
+      const found: { text: string; url: string }[] = [];
       page.on("console", (message) => {
-        if (message.type() === "error") errors.push(message.text());
+        if (message.type() !== "error") return;
+        found.push({ text: message.text(), url: message.location().url });
       });
-      page.on("pageerror", (error) => errors.push(String(error)));
-      await use(errors);
-      expect(errors, "errors in the browser's console").toEqual([]);
+      page.on("pageerror", (error) => found.push({ text: String(error), url: "" }));
+
+      await use((error) => expected.push(error));
+
+      const unexpected = found.filter(
+        ({ text, url }) =>
+          !expected.some((error) => url.includes(error.url) && text.includes(`status of ${error.status}`)),
+      );
+      expect(unexpected, "errors in the browser's console").toEqual([]);
     },
     { auto: true },
   ],
 });
+
+export const row = (page: Page, name: string) => page.getByRole("row", { name });
+export const dialog = (page: Page) => page.getByRole("dialog");
+export const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+
+/** The names down the first column of the list on screen. */
+export const names = (page: Page) => page.getByRole("rowheader").allTextContents();
+
+export async function search(page: Page, text: string) {
+  await page.getByRole("searchbox").fill(text);
+}

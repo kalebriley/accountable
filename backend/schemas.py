@@ -208,6 +208,7 @@ class Deal(BaseModel):
     organization_name: str | None
     contact_id: int | None
     contact_name: str | None
+    contact_email: str | None
     stage: Stage
     furthest_stage: Stage
     value: int

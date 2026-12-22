@@ -1,4 +1,4 @@
-The build is under way. The backend is complete, with its sample data. The app itself is still one page that shows whether it can reach its backend.
+The build is under way. The backend is complete, with its sample data. Organizations, contacts and deals can be listed, searched, added, edited and deleted. The record pages, pipeline and dashboard are still to come.
 
 - **Intent**: agreed, in [intent.md](intent.md)
 - **Spec**: agreed, in [spec.md](spec.md)
@@ -10,13 +10,13 @@ The build is under way. The backend is complete, with its sample data. The app i
 - [x] Phase 1: a thin slice that runs
 - [x] Phase 2a: records and rules
 - [x] Phase 2b: dashboard figures and sample data
-- [ ] Phase 3: the look and the three lists
+- [x] Phase 3: the look and the three lists
 - [ ] Phase 4: record pages and timelines
 - [ ] Phase 5: pipeline
 - [ ] Phase 6: dashboard
 - [ ] Phase 7: prove it
 
-Next: build phase 3.
+Next: build phase 4.
 
 ## Running it
 

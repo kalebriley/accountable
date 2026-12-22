@@ -1,0 +1,66 @@
+import { Dialog as Radix } from "radix-ui";
+import type { FormEvent, ReactNode, Ref } from "react";
+import { Button, IconButton } from "./Button";
+import styles from "./Dialog.module.css";
+
+interface DialogProps {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+/** A dialog over the page. Radix holds the focus, and closes it with Escape. */
+export function Dialog({ title, onClose, children }: DialogProps) {
+  return (
+    <Radix.Root open onOpenChange={(open) => !open && onClose()}>
+      <Radix.Portal>
+        <Radix.Overlay className={styles.overlay}>
+          <Radix.Content
+            className={styles.dialog}
+            aria-describedby={undefined}
+            // A stray click outside must not lose what's been typed
+            onInteractOutside={(event) => event.preventDefault()}
+          >
+            <div className={styles.top}>
+              <Radix.Title className={styles.title}>{title}</Radix.Title>
+              <Radix.Close asChild>
+                <IconButton icon="close" label="Close" />
+              </Radix.Close>
+            </div>
+            {children}
+          </Radix.Content>
+        </Radix.Overlay>
+      </Radix.Portal>
+    </Radix.Root>
+  );
+}
+
+interface FormDialogProps extends DialogProps {
+  submitLabel: string;
+  form: {
+    formError?: string;
+    saving: boolean;
+    formProps: { ref: Ref<HTMLFormElement>; onSubmit: (event: FormEvent) => void };
+  };
+}
+
+export function FormDialog({ title, onClose, submitLabel, form, children }: FormDialogProps) {
+  return (
+    <Dialog title={title} onClose={onClose}>
+      <form className={styles.form} {...form.formProps}>
+        {children}
+        {form.formError && (
+          <p role="alert" className={styles.error}>
+            {form.formError}
+          </p>
+        )}
+        <div className={styles.buttons}>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button type="submit" look="primary" disabled={form.saving}>
+            {submitLabel}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}

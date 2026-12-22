@@ -1,0 +1,20 @@
+/** Quick checks on what's typed. The backend makes the real ones (spec 1.9). */
+
+export function checkName(name: string) {
+  return name.trim() ? undefined : "Enter a name";
+}
+
+/** Reads "$18,000" as 18000. Returns undefined if it isn't a whole number. */
+export function parseWhole(text: string) {
+  const digits = text.replace(/[$,\s]/g, "");
+  return /^\d+$/.test(digits) ? Number(digits) : undefined;
+}
+
+export function checkValue(value: string) {
+  return parseWhole(value) === undefined ? "Enter a value in whole dollars, 0 or more" : undefined;
+}
+
+export function checkProbability(value: string) {
+  const percent = parseWhole(value.replace(/%/g, ""));
+  return percent === undefined || percent > 100 ? "Enter a whole number from 0 to 100" : undefined;
+}

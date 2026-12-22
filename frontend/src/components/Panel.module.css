@@ -1,0 +1,33 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.words h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.words p {
+  color: var(--quiet-text);
+  font-size: 13.5px;
+}

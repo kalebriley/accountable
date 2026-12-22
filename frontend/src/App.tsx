@@ -1,30 +1,50 @@
-import { Route, Routes } from "react-router";
-import { useHealth } from "./api/health";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
+import { createBrowserRouter, Link, type RouteObject } from "react-router";
+import { RouterProvider } from "react-router/dom";
+import { createQueryClient } from "./api/client";
+import { Layout } from "./components/Layout";
+import { MessageProvider } from "./components/Message";
+import { PageHeading } from "./components/PageHeading";
+import { EmptyState } from "./components/States";
+import { ContactsPage } from "./features/contacts/ContactsPage";
+import { DealsPage } from "./features/deals/DealsPage";
+import { OrganizationsPage } from "./features/organizations/OrganizationsPage";
 
-export function App() {
+const routes: RouteObject[] = [
+  {
+    element: <Layout />,
+    children: [
+      { path: "/", element: <PageHeading title="Dashboard" /> },
+      { path: "/organizations", element: <OrganizationsPage /> },
+      { path: "/contacts", element: <ContactsPage /> },
+      { path: "/deals", element: <DealsPage /> },
+      { path: "/pipeline", element: <PageHeading title="Pipeline" /> },
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+];
+
+function NotFoundPage() {
   return (
-    <Routes>
-      <Route path="/" element={<HealthPage />} />
-    </Routes>
+    <>
+      <PageHeading title="Page not found" />
+      <EmptyState title="There’s nothing at this address" action={<Link to="/">Go to the dashboard</Link>}>
+        The link may be old, or mistyped.
+      </EmptyState>
+    </>
   );
 }
 
-function HealthPage() {
-  const health = useHealth();
+export function App() {
+  const [queryClient] = useState(createQueryClient);
+  const [router] = useState(() => createBrowserRouter(routes));
 
   return (
-    <main>
-      <h1>Accountable</h1>
-      {health.isPending && <p role="status">Connecting to the backend</p>}
-      {health.isSuccess && <p role="status">Backend: {health.data.status}</p>}
-      {health.isError && (
-        <div role="alert">
-          <p>Accountable can't reach its backend.</p>
-          <button type="button" onClick={() => health.refetch()}>
-            Try again
-          </button>
-        </div>
-      )}
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <MessageProvider>
+        <RouterProvider router={router} />
+      </MessageProvider>
+    </QueryClientProvider>
   );
 }

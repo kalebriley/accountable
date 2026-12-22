@@ -12,7 +12,7 @@ Everything is new except `docs/STATUS.md`, `docs/spec.md` if the build shows it'
 |---|---|
 | `package.json`, `package-lock.json` | The `dev`, `test` and `seed` scripts, with `frontend` as a workspace |
 | `pyproject.toml`, `uv.lock`, `.python-version` | Backend packages, pytest settings, Python 3.12 |
-| `playwright.config.ts` | End-to-end settings: installed Chrome, test ports and test database. Starts with one worker. If the tests take over a minute, give each worker its own servers, ports and database |
+| `playwright.config.ts` | End-to-end settings: installed Chrome and four workers. Each worker has its own servers, ports and database, because one at a time took too long |
 
 - `npm run dev` uses `concurrently` to start the backend on `127.0.0.1:8000` and the frontend on `127.0.0.1:5173`. Stopping one stops both.
 - `npm test` runs pytest and Vitest at the same time, then Playwright. It fails if any of them fails.
@@ -59,7 +59,7 @@ Unit tests sit beside the files they test, as `*.test.ts` or `*.test.tsx`.
 | File | Covers |
 |---|---|
 | `e2e/support.ts` | Resets the test database before each test, and fails a test on any browser console error it hasn't said it expects |
-| `e2e/servers.ts` | Starts, stops and restarts a separate backend and frontend for one test, with their own ports and a new temporary database |
+| `e2e/servers.ts` | Starts, stops and restarts a backend and frontend, with their own ports and a new temporary database, for a worker or for one test |
 | `e2e/start.spec.ts` | First start, every section, restart, backend stopped. Uses `servers.ts` |
 | `e2e/organizations.spec.ts`, `contacts.spec.ts`, `deals.spec.ts` | Add, search, sort, edit, delete |
 | `e2e/pipeline.spec.ts` | Dragging, order, totals |

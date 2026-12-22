@@ -19,6 +19,7 @@ def _query():
         deals,
         organizations_table.c.name.label("organization_name"),
         contacts_table.c.name.label("contact_name"),
+        contacts_table.c.email.label("contact_email"),
         own_entries.where(activities.c.kind != STAGE_CHANGE).scalar_subquery().label("activity_count"),
         own_entries.where(activities.c.kind == STAGE_CHANGE)
         .scalar_subquery()
