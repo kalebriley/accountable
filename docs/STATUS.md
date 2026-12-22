@@ -1,4 +1,4 @@
-The build is under way. Everything works except the dashboard, which is still to come.
+Every part of the app is built. The last phase checks all of it.
 
 - **Intent**: agreed, in [intent.md](intent.md)
 - **Spec**: agreed, in [spec.md](spec.md)
@@ -13,10 +13,10 @@ The build is under way. Everything works except the dashboard, which is still to
 - [x] Phase 3: the look and the three lists
 - [x] Phase 4: record pages and timelines
 - [x] Phase 5: pipeline
-- [ ] Phase 6: dashboard
+- [x] Phase 6: dashboard
 - [ ] Phase 7: prove it
 
-Next: build phase 6.
+Next: build phase 7.
 
 ## Running it
 

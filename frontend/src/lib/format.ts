@@ -67,3 +67,22 @@ export function count(number: number, one: string, many = `${one}s`) {
 export function shortWebsite(website: string) {
   return website.replace(/^https?:\/\//i, "").replace(/\/$/, "");
 }
+
+const months = {
+  narrow: new Intl.DateTimeFormat("en-US", { month: "narrow" }),
+  short: new Intl.DateTimeFormat("en-US", { month: "short" }),
+  long: new Intl.DateTimeFormat("en-US", { month: "long" }),
+  year: new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }),
+};
+
+/** D, Dec, December or December 2026 */
+export function monthName(date: string, length: keyof typeof months) {
+  return months[length].format(parseDate(date));
+}
+
+/** $500, $25k or $1.5M, for the side of a chart */
+export function shortMoney(value: number) {
+  if (value >= 1_000_000) return `$${Number((value / 1_000_000).toFixed(2))}M`;
+  if (value >= 1_000) return `$${Number((value / 1_000).toFixed(1))}k`;
+  return `$${value}`;
+}

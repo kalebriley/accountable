@@ -1,0 +1,161 @@
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  type DotItemDotProps,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import type { Dashboard } from "../../api/types";
+import { count, money, monthName, shortMoney } from "../../lib/format";
+import styles from "./Dashboard.module.css";
+
+type Months = Dashboard["months"];
+
+const HEIGHT = 262;
+const quietText = { fill: "var(--quiet-text)", fontSize: 12 };
+const strongText = { fill: "var(--text)", fontSize: 12, fontWeight: 600 };
+
+/** The picture is hidden from screen readers, which get every figure as text instead. */
+function Chart({ description, children }: { description: string; children: React.ReactNode }) {
+  return (
+    <div role="img" aria-label={description}>
+      <div aria-hidden="true">
+        <ResponsiveContainer width="100%" height={HEIGHT}>
+          {children}
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}
+
+function describe(title: string, months: Months, figure: (month: Months[number]) => string) {
+  return `${title}. ${months.map((each) => `${monthName(each.month, "long")}: ${figure(each)}`).join(", ")}.`;
+}
+
+interface HintProps {
+  active?: boolean;
+  payload?: readonly { payload?: Months[number] }[];
+  figure: (month: Months[number]) => string;
+}
+
+/** The exact figure for the month under the mouse. */
+function Hint({ active, payload, figure }: HintProps) {
+  const month = payload?.[0]?.payload;
+  if (!active || !month) return null;
+  return (
+    <div className={styles.hint}>
+      <span>{monthName(month.month, "year")}</span>
+      <span className="mono">{figure(month)}</span>
+    </div>
+  );
+}
+
+export function RevenueChart({ months }: { months: Months }) {
+  const figure = (month: Months[number]) => money(month.revenue);
+  const last = months.length - 1;
+
+  function dot({ cx = 0, cy = 0, index }: DotItemDotProps) {
+    const isLast = index === last;
+    return (
+      <g key={index}>
+        <circle
+          cx={cx}
+          cy={cy}
+          r={isLast ? 6 : 4}
+          fill={isLast ? "var(--midnight)" : "var(--panel)"}
+          stroke="var(--sea-green)"
+          strokeWidth={2.5}
+        />
+        {isLast && (
+          <text x={cx + 8} y={cy - 13} textAnchor="end" className="mono" {...strongText} fontSize={13}>
+            {figure(months[last])}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  return (
+    <Chart description={describe("Revenue won by month", months, figure)}>
+      <AreaChart data={months} margin={{ top: 28, right: 20, bottom: 0, left: 0 }} accessibilityLayer={false}>
+        <CartesianGrid vertical={false} stroke="var(--line)" />
+        <XAxis
+          dataKey="month"
+          interval={0}
+          axisLine={false}
+          tickLine={false}
+          tickMargin={10}
+          padding={{ left: 22, right: 10 }}
+          tickFormatter={(month: string) => monthName(month, "short")}
+          tick={quietText}
+        />
+        <YAxis
+          width={52}
+          axisLine={false}
+          tickLine={false}
+          tickCount={5}
+          domain={[0, months.some(({ revenue }) => revenue > 0) ? "auto" : 1000]}
+          tickFormatter={shortMoney}
+          tick={{ ...quietText, fontSize: 11.5, fontFamily: "var(--mono)" }}
+        />
+        <Tooltip
+          cursor={{ stroke: "var(--gray)" }}
+          isAnimationActive={false}
+          content={(props) => <Hint {...props} figure={figure} />}
+        />
+        <Area
+          dataKey="revenue"
+          type="linear"
+          stroke="var(--sea-green)"
+          strokeWidth={3.5}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          fill="var(--sea-green)"
+          fillOpacity={0.13}
+          dot={dot}
+          activeDot={false}
+          isAnimationActive={false}
+        />
+      </AreaChart>
+    </Chart>
+  );
+}
+
+export function DealsChart({ months }: { months: Months }) {
+  const figure = (month: Months[number]) => count(month.deals, "deal");
+  const data = months.map((month, index) => ({
+    ...month,
+    fill: index === months.length - 1 ? "var(--midnight)" : "var(--marigold)",
+  }));
+
+  return (
+    <Chart description={describe("Deals won by month", months, figure)}>
+      <BarChart data={data} barCategoryGap="16%" margin={{ top: 28, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
+        <XAxis
+          dataKey="month"
+          interval={0}
+          axisLine={false}
+          tickLine={false}
+          tickMargin={10}
+          tickFormatter={(month: string) => monthName(month, "narrow")}
+          tick={quietText}
+        />
+        <YAxis hide domain={[0, (most: number) => Math.max(most, 1)]} />
+        <Tooltip
+          cursor={{ fill: "var(--page)" }}
+          isAnimationActive={false}
+          content={(props) => <Hint {...props} figure={figure} />}
+        />
+        <Bar dataKey="deals" maxBarSize={20} radius={5} isAnimationActive={false}>
+          <LabelList dataKey="deals" position="top" className="mono" {...strongText} />
+        </Bar>
+      </BarChart>
+    </Chart>
+  );
+}

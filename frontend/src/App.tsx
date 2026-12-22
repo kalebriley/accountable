@@ -9,6 +9,7 @@ import { PageHeading } from "./components/PageHeading";
 import { EmptyState } from "./components/States";
 import { ContactPage } from "./features/contacts/ContactPage";
 import { ContactsPage } from "./features/contacts/ContactsPage";
+import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { DealPage } from "./features/deals/DealPage";
 import { DealsPage } from "./features/deals/DealsPage";
 import { OrganizationPage } from "./features/organizations/OrganizationPage";
@@ -19,7 +20,7 @@ const routes: RouteObject[] = [
   {
     element: <Layout />,
     children: [
-      { path: "/", element: <PageHeading title="Dashboard" /> },
+      { path: "/", element: <DashboardPage /> },
       { path: "/organizations", element: <OrganizationsPage /> },
       { path: "/organizations/:id", element: <OrganizationPage /> },
       { path: "/contacts", element: <ContactsPage /> },
