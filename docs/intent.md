@@ -27,9 +27,20 @@ From any contact or deal you can log an activity (a note, call or email) and giv
 - **Deal**: a potential sale. Name, the organization and the main contact it is with, its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date. Each stage has a usual probability of close, and a deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes.
 - **Activity**: something that happened, or needs to happen, with a contact or deal. Type (note, call or email), the contact or deal it relates to, a description and when it happened, and optionally a follow-up date and whether it's done.
 
+### Detailed behavior
+
+- **Deleting**: deleting an organization keeps its contacts and deals, and unlinks them. Deleting a contact keeps its deals, and unlinks them. Activities logged only on the deleted record are deleted with it.
+- **Close date**: moving a deal to Won or Lost sets its close date to today, and it can still be edited. Moving it back out of Won or Lost keeps that date until it's edited, so the deal shows as late once the date has passed.
+- **Timelines**: a deal's activities and stage changes also appear in its main contact's timeline, labelled with the deal's name.
+- **Sales funnel**: a deal counts in every stage up to the furthest it reached, including deals that were lost.
+- **Required fields**: an organization or a contact needs only a name. A deal needs a name, a stage and a value; its organization and main contact are optional.
+- **Usual probability of close**: New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%.
+- **Contact status**: changed only by hand. Winning a deal doesn't change its contact's status.
+- **Follow-ups**: one due today is upcoming, and it's overdue from the next day.
+
 ### Sample data
 
-Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
+Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue. Its dates are relative to the day it's loaded, so the dashboard looks current after every reset.
 
 ### Look and feel
 
