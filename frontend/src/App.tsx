@@ -13,6 +13,7 @@ import { DealPage } from "./features/deals/DealPage";
 import { DealsPage } from "./features/deals/DealsPage";
 import { OrganizationPage } from "./features/organizations/OrganizationPage";
 import { OrganizationsPage } from "./features/organizations/OrganizationsPage";
+import { PipelinePage } from "./features/pipeline/PipelinePage";
 
 const routes: RouteObject[] = [
   {
@@ -25,7 +26,7 @@ const routes: RouteObject[] = [
       { path: "/contacts/:id", element: <ContactPage /> },
       { path: "/deals", element: <DealsPage /> },
       { path: "/deals/:id", element: <DealPage /> },
-      { path: "/pipeline", element: <PageHeading title="Pipeline" /> },
+      { path: "/pipeline", element: <PipelinePage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

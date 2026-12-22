@@ -73,7 +73,7 @@ Unit tests sit beside the files they test, as `*.test.ts` or `*.test.tsx`.
 | Backend | FastAPI, Uvicorn, SQLAlchemy Core, pytest, httpx2 (FastAPI's test client has moved to it from httpx), tzdata |
 | Pages and data | React 19, React Router 8, TanStack Query 5 |
 | Tables, charts | TanStack Table 9, Recharts 3 |
-| Drag and drop | `@dnd-kit/core` 6 with `@dnd-kit/sortable` 10 |
+| Drag and drop | `@dnd-kit/core` 6 for the mouse. The board works out where a card lands, and handles the arrow keys, with its own tested function |
 | Dialogs | Radix UI, for focus, Escape and screen readers |
 | Styling | CSS Modules and the variables in `tokens.css` |
 | Fonts | Fontsource packages for the three brand fonts |

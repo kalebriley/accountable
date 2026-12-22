@@ -12,7 +12,7 @@ type Answers = Record<string, unknown>;
 
 /**
  * Stands in for the backend. `answers` are looked up by method and path, such as "GET /deals".
- * A Response is returned as it is, and anything else as JSON.
+ * A Response is returned as it is, a function is called, and anything else is returned as JSON.
  */
 export function fakeBackend(answers: Answers) {
   const calls: { call: string; body: unknown }[] = [];
@@ -20,7 +20,8 @@ export function fakeBackend(answers: Answers) {
     const call = `${method} ${url.replace("/api", "")}`;
     calls.push({ call, body: body ? JSON.parse(body as string) : undefined });
     if (!(call in answers)) throw new Error(`The test has no answer for ${call}`);
-    const answer = answers[call];
+    const found = answers[call];
+    const answer = typeof found === "function" ? found() : found;
     return answer instanceof Response ? answer.clone() : Response.json(answer);
   });
   /** What was sent to change something, leaving out the reads. */
