@@ -70,7 +70,7 @@ Unit tests sit beside the files they test, as `*.test.ts` or `*.test.tsx`.
 
 | For | Library |
 |---|---|
-| Backend | FastAPI, Uvicorn, SQLAlchemy Core, pytest, httpx, tzdata |
+| Backend | FastAPI, Uvicorn, SQLAlchemy Core, pytest, httpx2 (FastAPI's test client has moved to it from httpx), tzdata |
 | Pages and data | React 19, React Router 8, TanStack Query 5 |
 | Tables, charts | TanStack Table 9, Recharts 3 |
 | Drag and drop | `@dnd-kit/core` 6 with `@dnd-kit/sortable` 10 |
@@ -83,7 +83,7 @@ Several of these had major versions recently, so read each one's current documen
 
 ## Order of work
 
-Each phase ends with something that works and `npm test` passing. Then the agent stops, and the student reviews the work and commits it. The agent doesn't commit. Build each phase in a fresh session, counting 2a and 2b as separate phases, and write its tests along with its code.
+Each phase ends with something that works and `npm test` passing. Then the agent commits it, one commit for each phase, counting 2a and 2b as separate phases. Write each phase's tests along with its code.
 
 ### Phase 1: a thin slice that runs
 

@@ -1,0 +1,25 @@
+{
+  "name": "accountable",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others --names backend,frontend \"npm run dev:backend\" \"npm run dev --workspace frontend\"",
+    "dev:backend": "uv run uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "concurrently --names backend,frontend \"uv run pytest\" \"npm run test --workspace frontend\"",
+    "test:e2e": "playwright test",
+    "seed": "uv run python -m backend.seed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0"
+  }
+}
