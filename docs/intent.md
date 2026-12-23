@@ -44,7 +44,7 @@ Accountable comes with realistic sample data, so every screen looks alive the fi
 
 ### Look and feel
 
-The look follows Accountable's brand guidelines, which take priority over any general design guidance. The MVP is light mode, designed for a laptop or desktop screen.
+The look follows Accountable's brand guidelines, which take priority over any general design guidance. The MVP is light mode, designed for a laptop or desktop screen, including a narrow window on one.
 
 ## Affected users and systems
 

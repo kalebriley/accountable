@@ -1,4 +1,6 @@
 .panel {
+  /* What's inside can rearrange to suit the panel's width, with @container */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 18px;

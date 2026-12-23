@@ -138,7 +138,11 @@ This is the agreed design for the MVP. It has nine screens: Dashboard, Pipeline,
 ### 2.1 Look
 
 - **Layout**: a Midnight sidebar, 216px wide, beside a `#F0F4F5` page. White panels, 16px corners, no outlines, no colored edges, no gradients.
-- **Screen size**: designed at 1440px wide and usable from 1280px. The pipeline scrolls sideways if its columns don't fit.
+- **Screen size**: designed at 1440px wide, and usable in any window from 480px. Nothing overlaps or sticks out of its panel, and the page itself never scrolls sideways: wide tables and the pipeline scroll inside their own area.
+  - From 1150px: the agreed design.
+  - Below 1150px: the sidebar shrinks to icons, and the dashboard's four figures become two rows of two.
+  - Panels sit under each other, and a deal's figures and the sales funnel's labels rearrange, when they run out of room.
+  - Below 480px, which includes phones: not in the MVP. The page keeps its 480px layout and scrolls sideways.
 - **Fonts**: Instrument Sans for headings and text. JetBrains Mono for money, numbers and dates. Instrument Serif only for the line under the dashboard's heading.
 - **Primary button**: Sea Green with Midnight text, one per screen area.
 

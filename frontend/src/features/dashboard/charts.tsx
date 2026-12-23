@@ -87,10 +87,12 @@ export function RevenueChart({ months }: { months: Months }) {
     );
   }
 
-  function monthLabel({ x, y, index, payload }: XAxisTickContentProps) {
+  function monthLabel({ x, y, width, index, payload }: XAxisTickContentProps) {
+    // On a narrow chart, "Jan" and "Feb" would run into each other
+    const length = Number(width) < 400 ? "narrow" : "short";
     return (
       <text key={index} x={x} y={y} dy={6} textAnchor="middle" {...(index === last ? strongText : quietText)}>
-        {monthName(payload.value, "short")}
+        {monthName(payload.value, length)}
       </text>
     );
   }

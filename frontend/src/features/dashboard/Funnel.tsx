@@ -29,6 +29,7 @@ export function Funnel({ stages }: { stages: Dashboard["funnel"] }) {
       <ol className={styles.funnel}>
         {stages.map(({ stage, value, share }) => (
           <li key={stage}>
+            <span aria-hidden="true" className={styles.swatch} style={{ background: STAGES[stage].color }} />
             <strong>{stage}</strong>
             <span className="mono">{money(value)}</span>
             <span>{percent(share)}</span>

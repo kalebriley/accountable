@@ -16,6 +16,8 @@ The MVP is built and checked: dashboard, organizations, contacts, deals and pipe
 - [x] Phase 6: dashboard
 - [x] Phase 7: prove it
 - [x] Restructure: the backend has one folder per area, and the pipeline page and API queries are split up. The app behaves the same
+- [x] Match the design: every screen measured against the mockup and corrected
+- [x] Narrow windows: the app works from 480px wide, and `e2e/layout.spec.ts` checks it. Phones still need a design of their own
 
 Next: nothing is planned. It has only been run on a Mac, so Windows and Linux are still to be tried.
 

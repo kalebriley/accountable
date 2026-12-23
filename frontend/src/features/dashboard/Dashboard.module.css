@@ -96,6 +96,13 @@
   font-weight: 600;
 }
 
+.swatch {
+  display: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
 .funnelShape {
   display: block;
   width: 100%;
@@ -142,6 +149,7 @@
   align-items: center;
   gap: 12px;
   min-height: 54px;
+  padding: 6px 0;
 }
 
 .item input {
@@ -203,4 +211,34 @@
 
 .quiet {
   color: var(--quiet-text);
+}
+
+@media (width < 1150px) {
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The stages no longer fit above their shapes, so they become a list with a color each */
+@container (width < 480px) {
+  .funnel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .funnel li {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto 90px;
+    align-items: baseline;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .funnel li > .swatch {
+    display: block;
+  }
+
+  .funnel li > :last-child {
+    text-align: right;
+  }
 }

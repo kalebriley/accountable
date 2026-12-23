@@ -20,13 +20,13 @@ export function Layout() {
             <rect x="10" y="8" width="6" height="17" rx="2" fill="#FFC145" />
             <rect x="19" y="1" width="6" height="24" rx="2" fill="#06D6A0" />
           </svg>
-          Accountable
+          <span className={styles.words}>Accountable</span>
         </div>
         <nav aria-label="Main" className={styles.nav}>
           {SECTIONS.map(({ to, label, icon }) => (
-            <NavLink key={to} to={to} end={to === "/"} className={styles.link}>
+            <NavLink key={to} to={to} end={to === "/"} title={label} className={styles.link}>
               <Icon name={icon} size={18} />
-              {label}
+              <span className={styles.words}>{label}</span>
             </NavLink>
           ))}
         </nav>

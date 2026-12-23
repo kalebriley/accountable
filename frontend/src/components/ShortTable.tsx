@@ -17,28 +17,30 @@ export function ShortTable<T extends { id: number }>(props: ShortTableProps<T>) 
   const [first, ...others] = columns;
 
   return (
-    <table aria-label={label} className={`${styles.table} ${styles.short}`}>
-      <thead>
-        <tr>
-          {columns.map(({ header, width, numeric }) => (
-            <th key={header} scope="col" style={{ width }} data-numeric={numeric}>
-              {header}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.id}>
-            <th scope="row">{first.cell(row)}</th>
-            {others.map(({ header, numeric, cell }) => (
-              <td key={header} data-numeric={numeric}>
-                {cell(row)}
-              </td>
+    <div className={styles.scroll}>
+      <table aria-label={label} className={`${styles.table} ${styles.short}`}>
+        <thead>
+          <tr>
+            {columns.map(({ header, width, numeric }) => (
+              <th key={header} scope="col" style={{ width }} data-numeric={numeric}>
+                {header}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <th scope="row">{first.cell(row)}</th>
+              {others.map(({ header, numeric, cell }) => (
+                <td key={header} data-numeric={numeric}>
+                  {cell(row)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

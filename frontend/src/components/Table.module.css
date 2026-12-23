@@ -14,6 +14,8 @@
 }
 
 .table tbody th {
+  /* Room for most words, so only very long ones are split */
+  min-width: 96px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -118,11 +120,17 @@
 }
 
 .scroll {
+  /* Keeps the words for screen readers inside it, so they can't make the page wider */
+  position: relative;
   overflow-x: auto;
 }
 
 .scroll .table {
   min-width: 940px;
+}
+
+.scroll .short {
+  min-width: 520px;
 }
 
 .rowButtons {

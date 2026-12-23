@@ -87,6 +87,7 @@ Imports go one way, so a change to a page or route can't break the code beneath 
 | `e2e/keyboard.spec.ts` | Dialogs hold the focus, and give it back |
 | `e2e/activities.spec.ts` | Timelines and follow-ups |
 | `e2e/dashboard.spec.ts` | Figures after changes |
+| `e2e/layout.spec.ts` | Every page and a form, at 14 window widths from 480 to 1920px: nothing overlaps, sticks out or splits a word. Uses `layoutProblems.ts` |
 
 ### Libraries
 
