@@ -142,6 +142,14 @@
 .bar {
   height: 16px;
   border-radius: 5px;
+  transform-origin: left;
+  animation: stretch 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms backwards;
+}
+
+@keyframes stretch {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .item {
@@ -211,6 +219,89 @@
 
 .quiet {
   color: var(--quiet-text);
+}
+
+/* The charts draw themselves once, when the page opens */
+.revenue :global(:is(.recharts-area, .recharts-area-dots)) {
+  animation: draw 900ms cubic-bezier(0.4, 0, 0.2, 1) 150ms backwards;
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  /* Without an end to move towards, it would appear all at once */
+  to {
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
+.deals :global(.recharts-bar-rectangle) {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(150ms + sibling-index() * 35ms);
+}
+
+.deals :global(.recharts-label-list) {
+  animation: show 300ms 600ms backwards;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
+.funnelShape path {
+  transform-origin: center;
+  animation: open 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(200ms + sibling-index() * 70ms);
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+}
+
+/* A follow-up that's just been ticked: crossed out, then gone */
+.item[data-leaving="true"] {
+  overflow: hidden;
+  interpolate-size: allow-keywords;
+  animation: leave 260ms ease-in 240ms forwards;
+}
+
+.item[data-leaving="true"] input {
+  animation: tick 240ms ease-out;
+}
+
+.item[data-leaving="true"] .words p {
+  color: var(--quiet-text);
+  text-decoration: line-through;
+}
+
+@keyframes tick {
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes leave {
+  to {
+    height: 0;
+    min-height: 0;
+    padding: 0;
+    opacity: 0;
+  }
 }
 
 @media (width < 1150px) {

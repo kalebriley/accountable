@@ -144,6 +144,7 @@ This is the agreed design for the MVP. It has nine screens: Dashboard, Pipeline,
   - Panels sit under each other, and a deal's figures and the sales funnel's labels rearrange, when they run out of room.
   - Below 480px, which includes phones: not in the MVP. The page keeps its 480px layout and scrolls sideways.
 - **Fonts**: Instrument Sans for headings and text. JetBrains Mono for money, numbers and dates. Instrument Serif only for the line under the dashboard's heading.
+- **Motion**: quick and quiet, and it never makes anyone wait. Each page's parts ease in, the charts draw themselves once, a pipeline card tilts when lifted and glides into place, and a follow-up is crossed out before it goes. Nothing repeats or loops.
 - **Primary button**: Sea Green with Midnight text, one per screen area.
 
 ### 2.2 Colors

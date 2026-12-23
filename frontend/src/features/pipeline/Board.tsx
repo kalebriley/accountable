@@ -1,6 +1,7 @@
 import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { useRef } from "react";
 import type { Deal, Stage } from "../../api/types";
+import { reducedMotion } from "../../lib/motion";
 import { STAGE_NAMES } from "../../lib/stages";
 import { column, type Move } from "./cardOrder";
 import { Column } from "./Column";
@@ -59,7 +60,7 @@ export function Board({ deals, today, onMove, onAdd }: BoardProps) {
           ))}
         </div>
       </div>
-      <DragOverlay dropAnimation={null}>
+      <DragOverlay dropAnimation={reducedMotion() ? null : SETTLE}>
         {held?.by === "mouse" && heldDeal && (
           <div className={`${styles.card} ${styles.floating}`}>
             <CardFace deal={heldDeal} />
@@ -69,6 +70,9 @@ export function Board({ deals, today, onMove, onAdd }: BoardProps) {
     </DndContext>
   );
 }
+
+/** A dropped card glides into its place. */
+const SETTLE = { duration: 180, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" };
 
 /** The board makes its own announcements, because its keyboard moves don't go through dnd-kit. */
 const SILENT = {

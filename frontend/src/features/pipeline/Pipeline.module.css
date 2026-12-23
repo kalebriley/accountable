@@ -136,6 +136,13 @@
   background: var(--panel);
   cursor: grab;
   user-select: none;
+  transition:
+    opacity 180ms,
+    box-shadow 180ms;
+}
+
+.card:hover {
+  box-shadow: 0 4px 14px rgb(7 59 76 / 12%);
 }
 
 .card:focus-visible {
@@ -154,6 +161,15 @@
 .floating {
   box-shadow: 0 12px 28px rgb(7 59 76 / 25%);
   cursor: grabbing;
+  transform: rotate(1.5deg);
+  animation: lift 160ms ease-out;
+}
+
+@keyframes lift {
+  from {
+    box-shadow: none;
+    transform: none;
+  }
 }
 
 .title {

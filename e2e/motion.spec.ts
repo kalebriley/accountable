@@ -1,0 +1,78 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./support";
+
+/** How many animations haven't finished, whether they were started by CSS or by code. */
+const moving = (page: Page) =>
+  page.evaluate(() => document.getAnimations().filter(({ playState }) => playState !== "finished").length);
+
+/** How long the longest one takes, in milliseconds, with its delay. */
+const longest = (page: Page) =>
+  page.evaluate(() =>
+    Math.max(0, ...document.getAnimations().map(({ effect }) => Number(effect?.getComputedTiming().endTime))),
+  );
+
+const firstFollowUp = (page: Page) =>
+  page.getByRole("region", { name: "Follow-ups" }).getByRole("listitem").first();
+
+for (const path of ["/", "/pipeline", "/deals/1"]) {
+  test(`${path} moves when it opens, and soon settles`, async ({ page }) => {
+    await page.goto(path);
+    await expect.poll(() => moving(page), { intervals: [10] }).toBeGreaterThan(0);
+    await expect(page.getByRole("region").first()).toBeVisible();
+    await expect.poll(() => moving(page), { timeout: 2500 }).toBe(0);
+  });
+}
+
+test("the revenue line is drawn from left to right", async ({ page }) => {
+  await page.goto("/");
+  const line = page.locator(".recharts-area").first();
+  await expect(line).toBeAttached();
+  /** How much of its right side is still to come, part of the way through. */
+  const hidden = (time: number) =>
+    line.evaluate((element, time) => {
+      const [drawing] = element.getAnimations();
+      drawing.pause();
+      drawing.currentTime = time;
+      return Number(getComputedStyle(element).clipPath.match(/inset\(0(?:px|%)? ([\d.]+)%/)?.[1] ?? 0);
+    }, time);
+  const [early, later] = [await hidden(400), await hidden(650)];
+  expect(early).toBeLessThan(100);
+  expect(early).toBeGreaterThan(later);
+  expect(later).toBeGreaterThan(0);
+});
+
+test("a follow-up is crossed out before it goes, and the others stay", async ({ page }) => {
+  await page.goto("/");
+  const all = page.getByRole("region", { name: "Follow-ups" }).getByRole("listitem");
+  await expect(firstFollowUp(page)).toBeVisible();
+  const before = await all.count();
+  const name = (await firstFollowUp(page).getByRole("paragraph").textContent())!;
+
+  await firstFollowUp(page).getByRole("checkbox").click();
+  await expect(page.getByText(name)).toHaveCSS("text-decoration-line", "line-through");
+  await expect(all).toHaveCount(before - 1);
+  await expect(page.getByText(name)).toHaveCount(0);
+});
+
+test.describe("with the computer set to reduce motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("nothing moves", async ({ page }) => {
+    for (const path of ["/", "/pipeline", "/deals/1"]) {
+      await page.goto(path);
+      await expect(page.getByRole("region").first()).toBeVisible();
+      expect(await longest(page), path).toBeLessThan(1);
+    }
+  });
+
+  test("a dropped card is in its place at once", async ({ page }) => {
+    await page.goto("/pipeline");
+    const card = page.getByRole("region", { name: "New", exact: true }).getByRole("article").first();
+    const target = (await page.getByRole("region", { name: "Qualified" }).getByRole("article").first().boundingBox())!;
+    await card.hover();
+    await page.mouse.down();
+    await page.mouse.move(target.x + 40, target.y + 10, { steps: 6 });
+    await page.mouse.up();
+    expect(await longest(page)).toBeLessThan(1);
+  });
+});

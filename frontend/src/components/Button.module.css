@@ -9,7 +9,13 @@
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color 120ms;
+  transition:
+    background-color 120ms,
+    transform 120ms;
+}
+
+.button:active:enabled {
+  transform: scale(0.97);
 }
 
 .primary {

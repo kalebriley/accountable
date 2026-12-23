@@ -24,13 +24,14 @@ const strongText = { fill: "var(--text)", fontSize: 12, fontWeight: 600 };
 interface ChartProps {
   description: string;
   height: number;
+  className: string;
   children: React.ReactNode;
 }
 
 /** The picture is hidden from screen readers, which get every figure as text instead. */
-function Chart({ description, height, children }: ChartProps) {
+function Chart({ description, height, className, children }: ChartProps) {
   return (
-    <div role="img" aria-label={description}>
+    <div role="img" aria-label={description} className={className}>
       <div aria-hidden="true">
         <ResponsiveContainer width="100%" height={height}>
           {children}
@@ -98,7 +99,7 @@ export function RevenueChart({ months }: { months: Months }) {
   }
 
   return (
-    <Chart height={247} description={describe("Revenue won by month", months, figure)}>
+    <Chart height={247} className={styles.revenue} description={describe("Revenue won by month", months, figure)}>
       <AreaChart data={months} margin={{ top: 24, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
         <CartesianGrid vertical={false} stroke="var(--line)" />
         <XAxis
@@ -150,7 +151,7 @@ export function DealsChart({ months }: { months: Months }) {
   }));
 
   return (
-    <Chart height={237} description={describe("Deals won by month", months, figure)}>
+    <Chart height={237} className={styles.deals} description={describe("Deals won by month", months, figure)}>
       <BarChart data={data} barCategoryGap="16%" margin={{ top: 38, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
         <XAxis
           dataKey="month"

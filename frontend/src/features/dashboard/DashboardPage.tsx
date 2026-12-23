@@ -7,6 +7,7 @@ import { PageHeading } from "../../components/PageHeading";
 import { Panel } from "../../components/Panel";
 import { Loaded } from "../../components/States";
 import { count, formatNearDate, formatWeekday, money, monthName, toPlainDate } from "../../lib/format";
+import { reducedMotion } from "../../lib/motion";
 import { STAGES } from "../../lib/stages";
 import { ActivityIcon } from "../activities/ActivityIcon";
 import { useFollowUp } from "../activities/useFollowUp";
@@ -103,15 +104,7 @@ function Panels({ dashboard }: { dashboard: Dashboard }) {
       </div>
       <div className={styles.row}>
         <Panel title="Follow-ups" style={HALF}>
-          {follow_ups.length ? (
-            <ol>
-              {follow_ups.map((activity) => (
-                <FollowUp key={activity.id} activity={activity} today={today} />
-              ))}
-            </ol>
-          ) : (
-            <p className={styles.quiet}>Nothing to follow up.</p>
-          )}
+          <FollowUps activities={follow_ups} today={today} />
         </Panel>
         <Panel title="Recent activity" style={HALF}>
           {recent_activity.length ? (
@@ -197,16 +190,60 @@ function RecordLink({ activity }: { activity: Activity }) {
   );
 }
 
-function FollowUp({ activity, today }: { activity: Activity; today: string }) {
+/** Long enough to see a follow-up crossed out and gone. Matches the CSS. */
+const LEAVING = 500;
+
+function FollowUps({ activities, today }: { activities: Activity[]; today: string }) {
+  // One that's just been ticked stays in its place until it has left
+  const [leaving, setLeaving] = useState<{ activity: Activity; index: number }[]>([]);
+  const isLeaving = (id: number) => leaving.some(({ activity }) => activity.id === id);
+  const shown = activities.filter(({ id }) => !isLeaving(id));
+  for (const { activity, index } of leaving.toSorted((a, b) => a.index - b.index)) {
+    shown.splice(index, 0, activity);
+  }
+
+  async function finish(activity: Activity, saved: Promise<void>) {
+    if (reducedMotion()) return;
+    const index = shown.findIndex(({ id }) => id === activity.id);
+    setLeaving((others) => [...others, { activity, index }]);
+    // If it couldn't be saved, it's still one of the activities, so it comes back
+    await Promise.all([saved, new Promise((resolve) => setTimeout(resolve, LEAVING))]);
+    setLeaving((others) => others.filter((other) => other.activity.id !== activity.id));
+  }
+
+  if (!shown.length) return <p className={styles.quiet}>Nothing to follow up.</p>;
+  return (
+    <ol>
+      {shown.map((activity) => (
+        <FollowUp
+          key={activity.id}
+          activity={activity}
+          today={today}
+          leaving={isLeaving(activity.id)}
+          onDone={(saved) => finish(activity, saved)}
+        />
+      ))}
+    </ol>
+  );
+}
+
+interface FollowUpProps {
+  activity: Activity;
+  today: string;
+  leaving: boolean;
+  onDone: (saved: Promise<void>) => void;
+}
+
+function FollowUp({ activity, today, leaving, onDone }: FollowUpProps) {
   const { done, setDone } = useFollowUp(activity);
   const day = formatNearDate(activity.follow_up_date ?? today, today);
   return (
-    <li className={styles.item}>
+    <li className={styles.item} data-leaving={leaving}>
       <input
         type="checkbox"
         aria-label={`Mark done: ${activity.description}`}
-        checked={done}
-        onChange={(event) => setDone(event.target.checked)}
+        checked={done || leaving}
+        onChange={() => !leaving && onDone(setDone(true))}
       />
       <div className={styles.words}>
         <p>{activity.description}</p>
