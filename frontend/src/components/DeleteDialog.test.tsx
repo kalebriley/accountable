@@ -9,7 +9,7 @@ import { DeleteDialog } from "./DeleteDialog";
 /** Starts a delete that waits for its answer. */
 async function startDeleting() {
   const { answer, give } = laterAnswer();
-  fakeBackend({ "GET /deals/1": deal(), "DELETE /deals/1": answer });
+  fakeBackend({ "GET /deals/1": deal(), "DELETE /deals/1?activity_count=0&stage_change_count=0": answer });
   const [onClose, onDeleted] = [vi.fn(), vi.fn()];
   function Example() {
     const deletion = useDelete<Deal>("deals");

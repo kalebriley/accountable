@@ -72,6 +72,27 @@ def test_the_counts_a_delete_dialog_needs(api):
     assert (listed["activity_count"], listed["stage_change_count"]) == (1, 2)
 
 
+@pytest.mark.parametrize("area", ["contacts", "deals"])
+def test_a_delete_agreed_to_before_a_note_was_added_keeps_everything(api, area):
+    kind = area.removesuffix("s")
+    record = getattr(api, kind)()
+    path = f"/{area}/{record['id']}"
+    api.activity(**{f"{kind}_id": record["id"]})
+
+    api.delete(f"{path}?activity_count=0", 409)
+    assert len(api.get(path)["timeline"]) == 1
+    api.delete(f"{path}?activity_count=1")
+    api.get(path, 404)
+
+
+def test_a_delete_agreed_to_before_something_was_linked_keeps_the_organization(api):
+    path = f"/organizations/{api.organization()['id']}"
+    api.contact(organization_id=1)
+    api.delete(f"{path}?contact_count=0&deal_count=0", 409)
+    api.delete(f"{path}?contacts=1", 422)
+    api.delete(f"{path}?contact_count=1&deal_count=0")
+
+
 def test_deleting_something_that_isnt_there(api):
     for kind in ("organization", "contact", "deal"):
         answer = api.delete(f"/{kind}s/99", 404)

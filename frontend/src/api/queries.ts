@@ -1,6 +1,6 @@
 /** The queries and changes that work the same way for every kind of record. */
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { request } from "./request";
+import { request, RequestError } from "./request";
 
 type Kind = "organizations" | "contacts" | "deals" | "activities";
 type Fields = Record<string, unknown>;
@@ -28,6 +28,14 @@ export function useSave<T>(kind: Kind) {
   });
 }
 
+/** What the user is told about before confirming a delete, and the backend checks as it deletes. */
+const LINKED_COUNTS: Record<Kind, string[]> = {
+  organizations: ["contact_count", "deal_count"],
+  contacts: ["deal_count", "activity_count"],
+  deals: ["activity_count", "stage_change_count"],
+  activities: [],
+};
+
 export interface Removal<T> {
   id: number;
   /** Is given the record as it is now, and throws an error to keep it. */
@@ -38,8 +46,17 @@ export function useDelete<T>(kind: Kind) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, check }: Removal<T>) => {
-      check(await request<T>("GET", `/${kind}/${id}`));
-      await request<void>("DELETE", `/${kind}/${id}`);
+      const path = `/${kind}/${id}`;
+      const latest = await request<T & Fields>("GET", path);
+      check(latest);
+      const agreed = LINKED_COUNTS[kind].map((name) => `${name}=${latest[name]}`).join("&");
+      try {
+        await request<void>("DELETE", agreed ? `${path}?${agreed}` : path);
+      } catch (error) {
+        // Something was added since the check, so this one tells the user what
+        if (error instanceof RequestError && error.status === 409) check(await request<T>("GET", path));
+        throw error;
+      }
     },
     onSuccess: (_, { id }) => {
       forget(queryClient, [kind, String(id)]);

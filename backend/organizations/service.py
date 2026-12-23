@@ -4,6 +4,7 @@ from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend.core import clock
 from backend.core.errors import NotFound
+from backend.core.links import check_counts
 from backend.core.tables import contacts, deals, organizations
 from backend.deals.stages import OPEN_STAGES
 
@@ -52,6 +53,6 @@ def edit(connection: Connection, organization_id: int, fields: dict[str, Any]) -
         )
 
 
-def remove(connection: Connection, organization_id: int) -> None:
-    get(connection, organization_id)
+def remove(connection: Connection, organization_id: int, agreed: dict[str, int]) -> None:
+    check_counts(get(connection, organization_id), agreed)
     connection.execute(delete(organizations).where(organizations.c.id == organization_id))

@@ -21,7 +21,7 @@ The MVP is built and checked: dashboard, organizations, contacts, deals and pipe
 - [x] Motion: small animations on every page, off when the computer is set to reduce motion
 - [x] Review: the whole branch was reviewed against [REVIEW.md](REVIEW.md), and everything it found is fixed, with a test for each bug
 - [x] Pull request feedback: six bugs fixed, each with a test: reused IDs, mistyped amounts, closing a dialog during a delete, no undo on the dashboard, deleted records remembered, and moves waiting behind a failed one. These changes were reviewed too
-- [x] More pull request feedback: four bugs fixed, each with a test: a delete asks again if what goes with it has changed, pipeline totals don't depend on the order of the cards, a partly filled in date is refused, and a page left open overnight loads the new day's figures
+- [x] More pull request feedback: four bugs fixed, each with a test: a delete asks again if what goes with it has changed, even at the last moment, pipeline totals don't depend on the order of the cards, a partly filled in date is refused, and a page left open overnight loads the new day's figures
 
 Next: nothing is planned. It has only been run on a Mac, so Windows and Linux are still to be tried.
 

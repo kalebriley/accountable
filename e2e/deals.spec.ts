@@ -148,3 +148,29 @@ test("a date that's only partly filled in isn't saved as no date", async ({ page
   await expect(page.getByText("Deal saved")).toBeVisible();
   expect((await (await request.get(`/api/deals/${id}`)).json()).close_date).toBeNull();
 });
+
+test("a note added just as a deal is being deleted isn't lost", async ({ page, request, expectError }) => {
+  const deal = { name: "Zebra signs", value: 1000, stage: "New" };
+  const { id } = await (await request.post("/api/deals", { data: deal })).json();
+  await page.goto(`/deals/${id}`);
+  await button(page, "Delete").click();
+
+  // After the app has checked the deal, and before the backend gets the delete
+  const note = { deal_id: id, kind: "note", description: "Hi", happened_at: "2026-01-05T10:00:00Z" };
+  let added = false;
+  await page.route(`**/api/deals/${id}*`, async (route) => {
+    if (route.request().method() === "DELETE" && !added) {
+      added = true;
+      expect((await request.post("/api/activities", { data: note })).status()).toBe(201);
+    }
+    await route.continue();
+  });
+  expectError({ url: `/api/deals/${id}`, status: 409 });
+  await button(page, "Delete deal").click();
+  await expect(dialog(page).getByRole("alert")).toContainText("This has changed");
+  await expect(dialog(page)).toContainText("Its 1 activity will be deleted too.");
+  expect((await (await request.get(`/api/deals/${id}`)).json()).timeline).toHaveLength(1);
+
+  await button(page, "Delete deal").click();
+  await expect(page.getByText("Deal deleted")).toBeVisible();
+});

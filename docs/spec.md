@@ -198,7 +198,7 @@ One SQLite file, ignored by git, with foreign keys turned on.
 
 ### 3.3 API
 
-JSON under `/api`. It only answers requests made to `127.0.0.1` or `localhost`, so a website can't reach it by pointing its own address at this computer. Errors in what was entered return 422 with the field and a plain message. A missing record returns 404.
+JSON under `/api`. It only answers requests made to `127.0.0.1` or `localhost`, so a website can't reach it by pointing its own address at this computer. Errors in what was entered return 422 with the field and a plain message. A missing record returns 404. A delete can say how many linked records the user was told about, such as `?activity_count=2`. If that's no longer right it returns 409 and deletes nothing, checked in the same transaction.
 
 | Route | Does |
 |---|---|

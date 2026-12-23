@@ -8,6 +8,12 @@ class NotFound(Exception):
         self.message = f"This {kind} doesn't exist. It may have been deleted."
 
 
+class Changed(Exception):
+    """What the user agreed to isn't what would happen now."""
+
+    message = "This has changed since you opened it, so nothing was deleted. Try again."
+
+
 class Invalid(Exception):
     """Something that was entered isn't right."""
 
@@ -67,3 +73,7 @@ def add_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(NotFound)
     def on_not_found(_request: Request, error: NotFound):
         return JSONResponse({"message": error.message}, status_code=404)
+
+    @app.exception_handler(Changed)
+    def on_changed(_request: Request, error: Changed):
+        return JSONResponse({"message": error.message}, status_code=409)

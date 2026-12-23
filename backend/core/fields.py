@@ -3,6 +3,7 @@
 from datetime import date
 from typing import Annotated, Any
 
+from fastapi import Query
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator
 
 # The largest number SQLite can hold
@@ -53,3 +54,15 @@ class Entered(BaseModel):
 
     def sent(self) -> dict[str, Any]:
         return self.model_dump(exclude_unset=True)
+
+
+class LinkedCounts(Entered):
+    """How many linked records the user was told about before confirming a delete."""
+
+    contact_count: int = 0
+    deal_count: int = 0
+    activity_count: int = 0
+    stage_change_count: int = 0
+
+
+AgreedCounts = Annotated[LinkedCounts, Query()]

@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from backend.activities import service as activities
 from backend.core.db import Db
-from backend.core.fields import RecordId
+from backend.core.fields import AgreedCounts, RecordId
 from backend.deals import service as deals
 from backend.deals.schemas import Deal, DealEdit, DealMove, DealPage, NewDeal
 
@@ -36,5 +36,5 @@ def move_deal(deal_id: RecordId, entered: DealMove, db: Db):
 
 
 @router.delete("/{deal_id}", status_code=204)
-def delete_deal(deal_id: RecordId, db: Db) -> None:
-    deals.remove(db, deal_id)
+def delete_deal(deal_id: RecordId, agreed: AgreedCounts, db: Db) -> None:
+    deals.remove(db, deal_id, agreed.sent())

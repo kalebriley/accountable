@@ -4,7 +4,7 @@ from backend.activities import service as activities
 from backend.contacts import service as contacts
 from backend.contacts.schemas import Contact, ContactEdit, ContactPage, NewContact
 from backend.core.db import Db
-from backend.core.fields import RecordId
+from backend.core.fields import AgreedCounts, RecordId
 from backend.deals import service as deals
 
 router = APIRouter(prefix="/contacts")
@@ -36,5 +36,5 @@ def edit_contact(contact_id: RecordId, entered: ContactEdit, db: Db):
 
 
 @router.delete("/{contact_id}", status_code=204)
-def delete_contact(contact_id: RecordId, db: Db) -> None:
-    contacts.remove(db, contact_id)
+def delete_contact(contact_id: RecordId, agreed: AgreedCounts, db: Db) -> None:
+    contacts.remove(db, contact_id, agreed.sent())

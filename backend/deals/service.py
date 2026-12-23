@@ -6,7 +6,7 @@ from sqlalchemy import Connection, delete, func, insert, select, update
 from backend.activities import stage_changes
 from backend.core import clock
 from backend.core.errors import Invalid, NotFound
-from backend.core.links import check_links
+from backend.core.links import check_counts, check_links
 from backend.core.tables import STAGE_CHANGE, activities, contacts, deals, organizations
 from backend.deals import board
 from backend.deals.stages import USUAL_PROBABILITY, furthest, is_late, is_open
@@ -136,7 +136,8 @@ def move(connection: Connection, deal_id: int, stage: str, position: int) -> lis
     return list_all(connection, stages={deal["stage"], stage})
 
 
-def remove(connection: Connection, deal_id: int) -> None:
+def remove(connection: Connection, deal_id: int, agreed: dict[str, int]) -> None:
     deal = get(connection, deal_id)
+    check_counts(deal, agreed)
     connection.execute(delete(deals).where(deals.c.id == deal_id))
     board.close_gap(connection, deal["stage"])

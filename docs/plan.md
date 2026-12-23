@@ -30,8 +30,8 @@ One folder per area, and `core/` for what they share.
 | `core/db.py` | Engine, foreign keys on for every connection, one transaction per request |
 | `core/tables.py` | The four tables, with their constraints and delete rules, and the contact statuses and kinds of activity. They stay together because they refer to each other |
 | `core/fields.py` | The field checks that several areas share |
-| `core/links.py` | Checks that a record being linked to is there |
-| `core/errors.py` | 404s, and 422s as `{field, message}` in plain English |
+| `core/links.py` | Checks that a record being linked to is there, and that what's linked to a record hasn't changed before it's deleted |
+| `core/errors.py` | 404s, 409s, and 422s as `{field, message}` in plain English |
 | `core/clock.py` | `now()` and `today()`, the only places the backend reads the clock, and the month arithmetic |
 | `core/health.py` | The health check |
 | `organizations/`, `contacts/`, `deals/`, `activities/`, `dashboard/` | In each, `routes.py` handles HTTP, `schemas.py` says what's accepted and returned, and `service.py` has the rules and queries |
