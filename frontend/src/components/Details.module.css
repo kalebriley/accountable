@@ -1,0 +1,55 @@
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.linked {
+  display: flex;
+  flex: 3 1 560px;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.details dt {
+  color: var(--quiet-text);
+  font-size: 13px;
+}
+
+.details dd {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.details dd[data-kind="money"] {
+  font-weight: 600;
+}
+
+.details dd[data-kind="notes"] {
+  font-weight: 400;
+}
+
+.details dd[data-kind="phone"] > span {
+  font-size: 14px;
+}
+
+.empty {
+  color: var(--quiet-text);
+  font-weight: 400;
+}

@@ -1,0 +1,168 @@
+.table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  box-sizing: content-box;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.table tbody th {
+  /* Room for most words, so only very long ones are split */
+  min-width: 96px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table tbody a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.table tbody a:hover {
+  text-decoration: underline;
+}
+
+.table thead th {
+  color: var(--quiet-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.table [data-numeric="true"] {
+  text-align: right;
+}
+
+.table td[data-numeric="true"] {
+  font-family: var(--mono);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* The lists of deals and contacts on a record's page have no buttons to make their rows tall */
+.short tbody > tr > * {
+  height: 36px;
+}
+
+/* Dates and phone numbers are a little smaller than the money beside them */
+.table td :global(.mono) {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* The deals list has room for its close dates to be larger */
+.list td > span > :global(.mono) {
+  font-size: 13.5px;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 18px 10px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.search {
+  display: flex;
+  flex: 0 1 360px;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--page);
+  color: var(--quiet-text);
+}
+
+.search:focus-within {
+  outline: 3px solid var(--cerulean);
+  outline-offset: 2px;
+}
+
+.search input {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.scroll {
+  /* Keeps the words for screen readers inside it, so they can't make the page wider */
+  position: relative;
+  overflow-x: auto;
+}
+
+.scroll .table {
+  min-width: 940px;
+}
+
+.scroll .short {
+  min-width: 520px;
+}
+
+.rowButtons {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.nothing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 36px;
+  color: var(--quiet-text);
+}
+
+.paging {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  color: var(--quiet-text);
+  font-size: 13.5px;
+}
+
+.paging > div {
+  display: flex;
+  gap: 4px;
+  color: var(--text);
+}
+
+.empty {
+  color: var(--quiet-text);
+}

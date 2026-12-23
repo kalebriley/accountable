@@ -1,0 +1,8 @@
+.place {
+  container-type: inline-size;
+  display: block;
+}
+
+.place > span {
+  display: block;
+}

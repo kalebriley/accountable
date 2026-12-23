@@ -1,0 +1,15 @@
+.checkbox {
+  flex: none;
+  margin: 0;
+  accent-color: var(--checkbox);
+}
+
+.checkbox:checked {
+  animation: tick 240ms ease-out;
+}
+
+@keyframes tick {
+  50% {
+    transform: scale(1.25);
+  }
+}

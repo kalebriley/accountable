@@ -1,0 +1,34 @@
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 36px 24px;
+  border-radius: 16px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.state h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.state p {
+  max-width: 60ch;
+  line-height: 1.55;
+}
+
+.loading {
+  padding: 36px;
+  color: var(--quiet-text);
+  text-align: center;
+  /* Only shows when it takes long enough to notice */
+  animation: wait 400ms step-end;
+}
+
+@keyframes wait {
+  from {
+    opacity: 0;
+  }
+}

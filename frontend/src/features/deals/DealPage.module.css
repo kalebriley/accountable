@@ -1,0 +1,106 @@
+.figures {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.figures > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--quiet-text);
+  font-size: 13px;
+}
+
+.figures .figure {
+  color: var(--text);
+  font-weight: 600;
+  line-height: 29px;
+}
+
+.figures .lateDate {
+  color: var(--raspberry-text);
+}
+
+.late {
+  grid-column: 4;
+  margin-top: -14px;
+  color: var(--raspberry-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.steps {
+  display: flex;
+  gap: 8px;
+}
+
+.steps li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--quiet-text);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.steps li[aria-current] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.steps li > span {
+  height: 10px;
+  border-radius: 5px;
+}
+
+/* The stages fill in one after another, and change color when the deal moves */
+.steps li > span {
+  transform-origin: left;
+  transition: background-color 300ms;
+  animation: fill 320ms var(--ease) backwards;
+}
+
+.steps li:nth-child(2) > span {
+  animation-delay: 70ms;
+}
+
+.steps li:nth-child(3) > span {
+  animation-delay: 140ms;
+}
+
+.steps li:nth-child(4) > span {
+  animation-delay: 210ms;
+}
+
+.steps li:nth-child(5) > span {
+  animation-delay: 280ms;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@container (width < 660px) {
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .late {
+    grid-column: 2;
+  }
+}
+
+@container (width < 480px) {
+  .steps {
+    gap: 4px;
+  }
+
+  .steps li {
+    font-size: 12px;
+  }
+}
