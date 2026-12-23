@@ -58,6 +58,23 @@ One folder per area, and `core/` for what they share.
 
 Unit tests sit beside the files they test, as `*.test.ts` or `*.test.tsx`.
 
+### Which way imports go
+
+Imports go one way, so a change to a page or route can't break the code beneath it. New code follows the same rules.
+
+**Backend:** `main.py` → `routes.py` → `service.py` → rule files such as `deals/stages.py` → `core/`. A file can skip a step, but never import from an earlier one.
+
+- Only `routes.py` and other `schemas.py` files use `schemas.py`. The services take and return plain values, so the sample data uses them too.
+- An area can use another area's service, rules or schemas, but never its routes.
+- An area can read another area's tables, for a name or a count, but only changes its own. That's why `deals/` calls `activities/stage_changes.py`. The reset is the exception: it empties every table.
+- Two files never import each other, directly or through others. If two services need each other, the shared part gets its own file, as `stage_changes.py` did.
+- `core/` doesn't import from the areas, with one exception: `core/tables.py` takes the list of stages from `deals/stages.py`, so the database accepts exactly the stages the rules know.
+
+**Frontend:** `App.tsx` → `features/` → `components/` → `lib/` → `api/`. The same rule applies.
+
+- Only `api/` sends requests to the backend.
+- A feature can use another feature's parts, as the contact page uses the timeline. Anything that isn't about one feature goes in `components/` or `lib/`.
+
 ### End to end
 
 | File | Covers |
@@ -181,6 +198,8 @@ Riskiest first.
 - **Searching and sorting in the backend.** The spec has the browser do it.
 - **A test-only reset route.** The tests run the same reset command as the user.
 - **Tailwind or a ready-made component kit.** The design has its own small set of parts.
+- **Separate files for database queries, or a repository layer.** Each `service.py` is short, and its queries are simple. Split one when its rules are hard to follow among the queries.
+- **A `crm/` folder around the areas.** The CRM is all there is so far. Think again when a second part, such as invoicing, is added.
 
 ## Proof
 
