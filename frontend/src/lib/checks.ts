@@ -10,11 +10,16 @@ export function parseWhole(text: string) {
   return /^\d+$/.test(digits) ? Number(digits) : undefined;
 }
 
+/** Reads "50%" as 50. */
+export function parsePercent(text: string) {
+  return parseWhole(text.replace(/%/g, ""));
+}
+
 export function checkValue(value: string) {
   return parseWhole(value) === undefined ? "Enter a value in whole dollars, 0 or more" : undefined;
 }
 
 export function checkProbability(value: string) {
-  const percent = parseWhole(value.replace(/%/g, ""));
+  const percent = parsePercent(value);
   return percent === undefined || percent > 100 ? "Enter a whole number from 0 to 100" : undefined;
 }

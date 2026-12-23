@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { toPlainDate } from "../../lib/format";
 import { contact, deal, fakeBackend, organization, refuse, show } from "../../test-support";
@@ -84,6 +85,46 @@ test("a new deal starts with what its page fills in", async () => {
     organization_id: 1,
     contact_id: null,
   });
+});
+
+test("a new deal saves the close date on screen when its stage changes", async () => {
+  const backend = fakeBackend({ ...lists, "POST /deals": deal() });
+  show(<DealForm start={{ stage: "Won" }} onClose={onClose} />);
+  await userEvent.type(field("Name"), "Website");
+  await userEvent.type(field("Value in US dollars"), "900");
+  expect(field("Close date")).toHaveValue(today);
+
+  await userEvent.selectOptions(field("Stage"), "New");
+  expect(field("Expected close date")).toHaveValue("");
+  await userEvent.selectOptions(field("Stage"), "Lost");
+  expect(field("Close date")).toHaveValue(today);
+  await userEvent.selectOptions(field("Stage"), "Won");
+  expect(field("Close date")).toHaveValue(today);
+
+  await userEvent.selectOptions(field("Stage"), "New");
+  await save("Add deal");
+  await waitFor(() => expect(onClose).toHaveBeenCalled());
+  expect(backend.changes()[0].body).not.toHaveProperty("close_date");
+});
+
+test("a save that finishes after its form was closed doesn't close another one", async () => {
+  let finish = () => {};
+  const saved = new Promise<Response>((resolve) => {
+    finish = () => resolve(Response.json(deal()));
+  });
+  fakeBackend({ ...lists, "PATCH /deals/1": () => saved });
+  function Page() {
+    const [open, setOpen] = useState(true);
+    return open ? <DealForm deal={deal()} onClose={() => (onClose(), setOpen(false))} /> : <p>Closed</p>;
+  }
+  show(<Page />);
+  await userEvent.type(field("Name"), " two");
+  await save("Save");
+  await userEvent.keyboard("{Escape}");
+  expect(onClose).toHaveBeenCalledTimes(1);
+  finish();
+  expect(await screen.findByText("Deal saved")).toBeInTheDocument();
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
 
 test("problems show beside their fields, and nothing typed is lost", async () => {

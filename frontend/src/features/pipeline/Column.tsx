@@ -1,10 +1,12 @@
 import { useDroppable } from "@dnd-kit/core";
 import type { ReactNode } from "react";
 import type { Deal, Stage } from "../../api/types";
+import { ExpectedRevenue } from "../../components/ExpectedRevenue";
+import { Figure } from "../../components/Figure";
 import { Icon } from "../../components/Icon";
 import { money } from "../../lib/format";
 import { STAGES } from "../../lib/stages";
-import { columnTotals } from "./cardOrder";
+import { totals } from "./cardOrder";
 import styles from "./Pipeline.module.css";
 
 interface ColumnProps {
@@ -18,7 +20,7 @@ interface ColumnProps {
 export function Column({ stage, cards, onAdd, children }: ColumnProps) {
   // Only so that dnd-kit knows which list to scroll
   const { setNodeRef } = useDroppable({ id: stage });
-  const { count, value, expected } = columnTotals(cards);
+  const { count, value, expected } = totals(cards);
 
   return (
     <section className={styles.column} aria-label={stage} data-stage={stage}>
@@ -28,10 +30,10 @@ export function Column({ stage, cards, onAdd, children }: ColumnProps) {
           <h2>{stage}</h2>
           <span className="mono">{count}</span>
         </div>
-        <span className={`mono ${styles.value}`}>{money(value)}</span>
-        <span className={styles.expected}>
-          Expected <span className="mono">{money(expected)}</span>
-        </span>
+        <Figure size={17} spacing={-0.03} className={styles.value}>
+          {money(value)}
+        </Figure>
+        <ExpectedRevenue amount={expected} />
       </div>
       <button type="button" className={styles.add} aria-label={`Add deal to ${stage}`} onClick={onAdd}>
         <Icon name="add" />

@@ -1,14 +1,11 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { useState } from "react";
 import { Link } from "react-router";
 import { useDeals } from "../../api/deals";
 import type { Deal } from "../../api/types";
-import { Button } from "../../components/Button";
 import { CloseDate, StageChip } from "../../components/Chip";
-import { DataTable, type features } from "../../components/DataTable";
-import { PageHeading } from "../../components/PageHeading";
-import { EmptyState, Loaded } from "../../components/States";
-import { count, money } from "../../lib/format";
+import type { features } from "../../components/DataTable";
+import { ListPage } from "../../components/ListPage";
+import { money } from "../../lib/format";
 import { STAGE_NAMES } from "../../lib/stages";
 import { DealForm, DeleteDeal } from "./DealForm";
 
@@ -65,44 +62,17 @@ const columns = column.columns([
   }),
 ]);
 
-type OpenDialog = { action: "add" } | { action: "edit" | "delete"; deal: Deal };
-
 export function DealsPage() {
-  const query = useDeals();
-  const [dialog, setDialog] = useState<OpenDialog>();
-  const close = () => setDialog(undefined);
-  const addButton = (
-    <Button look="primary" icon="add" onClick={() => setDialog({ action: "add" })}>
-      Add deal
-    </Button>
-  );
-
   return (
-    <>
-      <PageHeading title="Deals" subtitle={query.data && count(query.data.length, "deal")}>
-        {query.data?.length !== 0 && addButton}
-      </PageHeading>
-      <Loaded query={query}>
-        {(deals) =>
-          deals.length ? (
-            <DataTable
-              things="deals"
-              data={deals}
-              columns={columns}
-              defaultSort={{ id: "close_date", desc: true }}
-              onEdit={(deal) => setDialog({ action: "edit", deal })}
-              onDelete={(deal) => setDialog({ action: "delete", deal })}
-            />
-          ) : (
-            <EmptyState title="No deals yet" action={addButton}>
-              Add your first deal to start your pipeline.
-            </EmptyState>
-          )
-        }
-      </Loaded>
-      {dialog?.action === "add" && <DealForm onClose={close} />}
-      {dialog?.action === "edit" && <DealForm deal={dialog.deal} onClose={close} />}
-      {dialog?.action === "delete" && <DeleteDeal deal={dialog.deal} onClose={close} />}
-    </>
+    <ListPage
+      title="Deals"
+      thing="deal"
+      query={useDeals()}
+      columns={columns}
+      defaultSort={{ id: "close_date", desc: true }}
+      firstStep="Add your first deal to start your pipeline."
+      form={(deal, onClose) => <DealForm deal={deal} onClose={onClose} />}
+      deletion={(deal, onClose) => <DeleteDeal deal={deal} onClose={onClose} />}
+    />
   );
 }

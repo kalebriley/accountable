@@ -82,6 +82,23 @@ test("a card dropped outside the board, or cancelled with Escape, goes back", as
   await expect.poll(() => cards(page, "New")).toEqual(before);
 });
 
+test("a card dropped on the sidebar goes back, even with a column scrolled behind it", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await openBoard(page);
+  const won = await cards(page, "Won");
+  await card(page, won[0]!).scrollIntoViewIfNeeded();
+  await column(page, "Lost").scrollIntoViewIfNeeded();
+  const from = (await card(page, won[0]!).boundingBox())!;
+  const sidebar = (await page.getByRole("complementary").boundingBox())!;
+  await page.mouse.move(from.x + 60, from.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 30, from.y + 60, { steps: 2 });
+  await page.mouse.move(sidebar.width / 2, from.y + 60, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForLoadState("networkidle");
+  expect(await cards(page, "Won")).toEqual(won);
+});
+
 test("move a card by keyboard", async ({ page }) => {
   await openBoard(page);
   const [name] = await cards(page, "New");

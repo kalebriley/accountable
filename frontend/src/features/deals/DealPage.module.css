@@ -15,9 +15,12 @@
 
 .figures .figure {
   color: var(--text);
-  font-size: 22px;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  line-height: 29px;
+}
+
+.figures .lateDate {
+  color: var(--raspberry-text);
 }
 
 .late {
@@ -57,7 +60,7 @@
 .steps li > span {
   transform-origin: left;
   transition: background-color 300ms;
-  animation: fill 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: fill 320ms var(--ease) backwards;
 }
 
 .steps li:nth-child(2) > span {

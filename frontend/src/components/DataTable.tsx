@@ -13,7 +13,7 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { Button, IconButton } from "./Button";
 import { Icon } from "./Icon";
 import styles from "./Table.module.css";
@@ -39,34 +39,40 @@ export const features = tableFeatures({
 
 const PAGE_SIZE = 12;
 
-interface Named {
+export interface Named {
   id: number;
   name: string;
 }
 
-interface DataTableProps<T extends Named> {
+export interface DataTableProps<T extends Named> {
   /** What the rows are, such as "deals". */
   things: string;
   data: T[];
+  /** Leaves out the rows that a filter hides. Keep it the same function until the filter changes. */
+  isShown?: (row: T) => boolean;
   /** Set enableGlobalFilter on the ones to search. An empty value must be undefined, to sort last. */
   columns: ColumnDef<typeof features, T, any>[];
   defaultSort: SortingState[number];
   onEdit: (row: T) => void;
   onDelete: (row: T) => void;
-  /** Extra filters beside the search box. */
-  filters?: ReactNode;
+  /** Extra filters beside the search box. They call `backToStart` when they change. */
+  filters?: (backToStart: () => void) => ReactNode;
 }
 
 /** The table used by all three lists, with a search box, sorting and pages. */
 export function DataTable<T extends Named>(props: DataTableProps<T>) {
-  const { things, data, columns, defaultSort, onEdit, onDelete, filters } = props;
+  const { things, data, isShown, columns, defaultSort, onEdit, onDelete, filters } = props;
   const [search, setSearch] = useState("");
   const [sorting, setSorting] = useState<SortingState>([defaultSort]);
   const [page, setPage] = useState(0);
 
+  // The table works everything out again whenever it's given a new list
+  const rows = useMemo(() => (isShown ? data.filter(isShown) : data), [data, isShown]);
+  const backToStart = () => setPage(0);
+
   const table = useTable({
     features,
-    data,
+    data: rows,
     columns,
     getRowId: (row) => String(row.id),
     globalFilterFn: "includesString",
@@ -94,7 +100,7 @@ export function DataTable<T extends Named>(props: DataTableProps<T>) {
     },
     onSortingChange: (change) => {
       setSorting(change);
-      setPage(0);
+      backToStart();
     },
   });
 
@@ -116,11 +122,11 @@ export function DataTable<T extends Named>(props: DataTableProps<T>) {
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
-              setPage(0);
+              backToStart();
             }}
           />
         </label>
-        {filters}
+        {filters?.(backToStart)}
       </div>
       <div className={styles.scroll}>
         <table className={styles.table}>

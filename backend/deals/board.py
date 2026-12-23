@@ -29,5 +29,5 @@ def place(connection: Connection, deal_id: int, position: int) -> None:
     """Puts a deal at a place in its column, counted after it has been taken out of the column."""
     stage = connection.execute(select(deals.c.stage).where(deals.c.id == deal_id)).scalar_one()
     others = [each for each in _column(connection, stage) if each != deal_id]
-    others.insert(max(position, TOP), deal_id)
+    others.insert(min(max(position, TOP), len(others)), deal_id)
     _renumber(connection, others)

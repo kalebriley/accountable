@@ -3,6 +3,7 @@ import { type KeyboardEvent, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router";
 import type { Deal } from "../../api/types";
 import { CloseDate } from "../../components/Chip";
+import { Figure } from "../../components/Figure";
 import { money } from "../../lib/format";
 import styles from "./Pipeline.module.css";
 
@@ -64,7 +65,9 @@ export function CardFace({ deal }: { deal: Deal }) {
         <span>{deal.organization_name}</span>
       </div>
       <div className={styles.figures}>
-        <span className="mono">{money(deal.value)}</span>
+        <Figure size={14} className={styles.worth}>
+          {money(deal.value)}
+        </Figure>
         <span className="mono">{deal.probability}%</span>
       </div>
       <div className={styles.date}>

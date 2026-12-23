@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import type { Activity } from "../../api/types";
 import { Button, IconButton } from "../../components/Button";
+import { Checkbox } from "../../components/Checkbox";
 import { Panel } from "../../components/Panel";
 import { formatDate, formatDateTime, formatNearDate, toPlainDate } from "../../lib/format";
 import { type About, ActivityForm, DeleteActivity, KINDS } from "./ActivityForm";
@@ -91,7 +92,7 @@ function FollowUp({ activity, date }: { activity: Activity; date: string }) {
   const day = near === "Today" || near === "Yesterday" ? near.toLowerCase() : formatDate(date);
   return (
     <label className={styles.followUp} data-overdue={activity.overdue && !done}>
-      <input type="checkbox" checked={done} onChange={(event) => setDone(event.target.checked)} />
+      <Checkbox size={18} checked={done} onChange={(event) => setDone(event.target.checked)} />
       Follow up {day}
       {activity.overdue && !done && ", overdue"}
     </label>

@@ -1,11 +1,16 @@
 import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { test as base, expect, type Page } from "@playwright/test";
 import { Servers } from "./servers";
 
 export { expect };
 
+export const SECTIONS = ["Dashboard", "Organizations", "Contacts", "Deals", "Pipeline"];
+
 /** Puts the test database back to the sample data, with the same command a user would run. */
 export function resetData(database: string) {
+  // Without a path, the command would reset the user's own data
+  if (!database.startsWith(tmpdir())) throw new Error(`"${database}" isn't a test database`);
   execFileSync("uv", ["run", "python", "-m", "backend.sample_data.seed"], {
     env: { ...process.env, ACCOUNTABLE_DB: database },
   });
@@ -22,28 +27,9 @@ interface ExpectedError {
  * Fails any test that leaves an error in the browser's console, unless the test said to expect it,
  * or that asks another computer for anything.
  */
-export const test = base.extend<
-  { expectError: (error: ExpectedError) => void },
-  { servers: Servers }
->({
-  // Each worker has its own copy of the app, so tests can run side by side
-  servers: [
-    async ({}, use, { parallelIndex }) => {
-      const servers = new Servers(parallelIndex);
-      try {
-        await servers.start();
-        await use(servers);
-      } finally {
-        await servers.stop();
-      }
-    },
-    { scope: "worker" },
-  ],
-  baseURL: ({ servers }, use) => use(servers.url),
-
+const watched = base.extend<{ expectError: (error: ExpectedError) => void }>({
   expectError: [
-    async ({ page, servers }, use) => {
-      resetData(servers.database);
+    async ({ page }, use) => {
       const expected: ExpectedError[] = [];
       const found: { text: string; url: string }[] = [];
       page.on("console", (message) => {
@@ -68,6 +54,36 @@ export const test = base.extend<
     },
     { auto: true },
   ],
+});
+
+async function withServers(number: number, use: (servers: Servers) => Promise<void>) {
+  const servers = new Servers(number);
+  try {
+    await servers.start();
+    await use(servers);
+  } finally {
+    await servers.stop();
+  }
+}
+
+/** For most tests. They share a copy of the app, which has the sample data at the start of each. */
+export const test = watched.extend<{ sampleData: void }, { servers: Servers }>({
+  // Each worker has its own, so tests can run side by side
+  servers: [({}, use, { parallelIndex }) => withServers(parallelIndex, use), { scope: "worker" }],
+  baseURL: ({ servers }, use) => use(servers.url),
+  sampleData: [
+    async ({ servers }, use) => {
+      resetData(servers.database);
+      await use();
+    },
+    { auto: true },
+  ],
+});
+
+/** For tests that need a new database, or that stop the backend. */
+export const testWithOwnServers = watched.extend<{ servers: Servers }>({
+  servers: ({}, use, { parallelIndex }) => withServers(50 + parallelIndex, use),
+  baseURL: ({ servers }, use) => use(servers.url),
 });
 
 export const row = (page: Page, name: string) => page.getByRole("row", { name });

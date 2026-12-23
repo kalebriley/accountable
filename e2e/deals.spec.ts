@@ -45,3 +45,26 @@ test("add, find, sort, edit and delete a deal", async ({ page }) => {
   await expect(page.getByText("Nothing matches your search.")).toBeVisible();
   expect(await names(page)).toEqual([]);
 });
+
+test("each stage's usual probability is the same in the form and in what's saved", async ({ page }) => {
+  for (const stage of ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]) {
+    await page.goto("/deals");
+    await button(page, "Add deal").click();
+    await page.getByLabel("Name").fill(`Zebra ${stage}`);
+    await page.getByLabel("Value in US dollars").fill("1000");
+    await page.getByLabel("Stage").selectOption(stage);
+    const shown = await page.getByLabel("Probability (%)").inputValue();
+    await dialog(page).getByRole("button", { name: "Add deal" }).click();
+    await expect(page.getByText("Deal added")).toBeVisible();
+    await search(page, `Zebra ${stage}`);
+    await expect(row(page, `Zebra ${stage}`)).toContainText(`${shown}%`);
+  }
+});
+
+test("a late deal's page shows its date in the late color", async ({ page }) => {
+  await page.goto("/deals");
+  await page.getByRole("row", { name: "Late" }).first().getByRole("rowheader").getByRole("link").click();
+  await expect(page.getByText("This deal is late")).toBeVisible();
+  const date = page.getByRole("region", { name: "Stage" }).getByText(/^[A-Z][a-z]{2} \d+, \d{4}$/);
+  await expect(date).toHaveCSS("color", "rgb(184, 28, 69)");
+});

@@ -11,6 +11,11 @@ from backend.sample_data import seed
 NEW_YORK = ZoneInfo("America/New_York")
 
 
+def open_app() -> TestClient:
+    """The app, at the kind of address a browser on this computer uses."""
+    return TestClient(app, base_url="http://127.0.0.1:8000", raise_server_exceptions=False)
+
+
 class Api:
     """Calls the API, and checks each answer was a success unless told otherwise."""
 
@@ -83,5 +88,5 @@ def set_time(monkeypatch):
 
 @pytest.fixture
 def api():
-    with TestClient(app, raise_server_exceptions=False) as client:
+    with open_app() as client:
         yield Api(client)

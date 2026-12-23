@@ -14,17 +14,12 @@ MONTHS_SHOWN = 12
 RECENT_ENTRIES = 5
 
 
-def _last_months(today: date) -> list[date]:
-    """The first day of each month shown, oldest first, ending with this month."""
-    this_month = today.year * 12 + today.month - 1
-    numbers = range(this_month - MONTHS_SHOWN + 1, this_month + 1)
-    return [date(number // 12, number % 12 + 1, 1) for number in numbers]
-
-
 def _months(won: list[dict[str, Any]], today: date) -> list[dict[str, Any]]:
-    by_month: dict[date, list[int]] = {month: [] for month in _last_months(today)}
+    # Oldest first, ending with this month
+    shown = [clock.first_of_month(today, months_ago) for months_ago in reversed(range(MONTHS_SHOWN))]
+    by_month: dict[date, list[int]] = {month: [] for month in shown}
     for deal in won:
-        month = deal["close_date"].replace(day=1)
+        month = clock.first_of_month(deal["close_date"])
         if month in by_month:
             by_month[month].append(deal["value"])
     return [
@@ -33,10 +28,10 @@ def _months(won: list[dict[str, Any]], today: date) -> list[dict[str, Any]]:
     ]
 
 
-def _totals(some_deals: list[dict[str, Any]]) -> dict[str, Any]:
+def _totals(open_deals: list[dict[str, Any]]) -> dict[str, Any]:
     return {
-        "value": sum(deal["value"] for deal in some_deals),
-        "expected_revenue": sum(deal["value"] * deal["probability"] for deal in some_deals) / 100,
+        "value": sum(deal["value"] for deal in open_deals),
+        "expected_revenue": sum(deal["expected_revenue"] for deal in open_deals),
     }
 
 

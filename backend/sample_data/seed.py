@@ -122,10 +122,9 @@ def _add_open(connection: Connection, deal: OpenDeal, shared: dict) -> None:
 def _closed_on(deal: ClosedDeal) -> date:
     today = clock.today()
     if deal.months_ago == 0:
-        return max(_days_ago(deal.day), today.replace(day=1))
-    months = today.year * 12 + today.month - 1 - deal.months_ago
-    year, month = months // 12, months % 12 + 1
-    return date(year, month, min(deal.day, monthrange(year, month)[1]))
+        return max(_days_ago(deal.day), clock.first_of_month(today))
+    month = clock.first_of_month(today, deal.months_ago)
+    return month.replace(day=min(deal.day, monthrange(month.year, month.month)[1]))
 
 
 def _add_closed(connection: Connection, deal: ClosedDeal, shared: dict) -> None:

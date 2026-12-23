@@ -71,7 +71,7 @@ export function Board({ deals, today, onMove, onAdd }: BoardProps) {
   );
 }
 
-/** A dropped card glides into its place. */
+/** A dropped card glides into its place. The same curve as --ease, which can't be used here. */
 const SETTLE = { duration: 180, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" };
 
 /** The board makes its own announcements, because its keyboard moves don't go through dnd-kit. */

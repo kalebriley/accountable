@@ -54,6 +54,28 @@ test("a follow-up is crossed out before it goes, and the others stay", async ({ 
   await expect(page.getByText(name)).toHaveCount(0);
 });
 
+test("two follow-ups ticked quickly both leave from where they were", async ({ page }) => {
+  await page.goto("/");
+  const all = page.getByRole("region", { name: "Follow-ups" }).getByRole("listitem");
+  await expect(firstFollowUp(page)).toBeVisible();
+  const before = await all.count();
+  await all.first().locator("..").evaluate((list) => {
+    const orders: string[][] = [];
+    const note = () => orders.push([...list.children].map((item) => item.querySelector("p")!.textContent!));
+    note();
+    new MutationObserver(note).observe(list, { childList: true });
+    Object.assign(window, { orders });
+  });
+  // An ordinary click would wait for the first one to have left
+  await all.nth(0).getByRole("checkbox").dispatchEvent("click");
+  await page.waitForTimeout(150);
+  await all.nth(1).getByRole("checkbox").dispatchEvent("click");
+  await expect(all).toHaveCount(before - 2);
+
+  const orders = await page.evaluate(() => (window as unknown as { orders: string[][] }).orders);
+  for (const order of orders) expect(order).toEqual(orders[0].filter((each) => order.includes(each)));
+});
+
 test.describe("with the computer set to reduce motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 

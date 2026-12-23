@@ -7,11 +7,11 @@ import { useMessage } from "./Message";
 interface DeleteDialogProps {
   /** What's being deleted, such as "deal". */
   kind: string;
-  /** The record's name. An activity has none. */
-  name?: string;
+  /** The record's name, or the start of an activity's description. */
+  name: string;
   id: number;
   /** What happens to the records linked to it. */
-  consequences?: string;
+  consequences: string;
   deletion: UseMutationResult<void, Error, number>;
   onClose: () => void;
   onDeleted?: () => void;
@@ -32,8 +32,8 @@ export function DeleteDialog(props: DeleteDialogProps) {
   }
 
   return (
-    <Dialog title={`Delete ${name ?? `this ${kind}`}?`} onClose={onClose}>
-      {consequences && <p className={styles.words}>{consequences}</p>}
+    <Dialog title={`Delete ${name}?`} onClose={onClose}>
+      <p className={styles.words}>{consequences}</p>
       <p className={styles.words}>You can’t undo this.</p>
       {deletion.isError && (
         <p role="alert" className={styles.error}>

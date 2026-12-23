@@ -19,6 +19,7 @@ The MVP is built and checked: dashboard, organizations, contacts, deals and pipe
 - [x] Match the design: every screen measured against the mockup and corrected
 - [x] Narrow windows: the app works from 480px wide, and `e2e/layout.spec.ts` checks it. Phones still need a design of their own
 - [x] Motion: small animations on every page, off when the computer is set to reduce motion
+- [x] Review: the whole branch was reviewed against [REVIEW.md](REVIEW.md), and everything it found is fixed, with a test for each bug
 
 Next: nothing is planned. It has only been run on a Mac, so Windows and Linux are still to be tried.
 
@@ -27,7 +28,7 @@ Next: nothing is planned. It has only been run on a Mac, so Windows and Linux ar
 You need Node 24 or later, uv and Google Chrome (for the tests). Run `npm install` once, then:
 
 - `npm run dev` starts the app. Open http://127.0.0.1:5173. Ctrl+C stops it
-- `npm test` runs all the tests. It uses its own ports, so the app can stay open
+- `npm test` runs all the tests and checks the types. It uses its own ports, so the app can stay open
 - `npm run seed` resets everything to the sample data. The app can stay open: refresh the page afterwards
 
 The data is in `data/accountable.db`. It's filled with the sample data the first time the app starts.

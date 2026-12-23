@@ -2,15 +2,14 @@
 
 import re
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator
 
 from backend.activities.schemas import Activity
-from backend.core.fields import Entered, Name, OptionalText, blank_to_none
+from backend.core.fields import Entered, Name, OptionalText, RecordId, blank_to_none
+from backend.core.tables import Status
 from backend.deals.schemas import Deal
-
-Status = Literal["lead", "qualified", "customer"]
 
 
 def _email(value: str | None) -> str | None:
@@ -27,7 +26,7 @@ class ContactEdit(Entered):
     email: Email = None
     phone: OptionalText = None
     job_title: OptionalText = None
-    organization_id: int | None = None
+    organization_id: RecordId | None = None
     status: Status = "lead"
 
 

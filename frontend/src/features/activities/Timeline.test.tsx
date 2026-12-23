@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { toPlainDate } from "../../lib/format";
 import { activity, fakeBackend, show } from "../../test-support";
+import { shorten } from "./ActivityForm";
 import { Timeline } from "./Timeline";
 
 const entries = () => screen.getAllByRole("listitem");
@@ -86,4 +87,12 @@ test("a follow-up can be marked done, and goes back if that fails", async () => 
   expect(backend.changes()[0].body).toEqual({ done: true });
   expect(await screen.findByText(/nothing was changed/)).toBeInTheDocument();
   expect(late).not.toBeChecked();
+});
+
+test("a long description is shortened in the delete dialog", () => {
+  expect(shorten("Called Sam\nabout signs")).toBe("Called Sam about signs");
+  expect(shorten("Asked about the start date, and whether the two older sites can move")).toBe(
+    "Asked about the start date, and whether the two older sites…",
+  );
+  expect(shorten("x".repeat(80))).toBe(`${"x".repeat(60)}…`);
 });

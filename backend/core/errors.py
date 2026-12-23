@@ -53,7 +53,11 @@ def _invalid(errors: list[dict[str, str]]) -> JSONResponse:
 
 def add_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
-    def on_request_error(_request: Request, error: RequestValidationError):
+    def on_request_error(request: Request, error: RequestValidationError):
+        for each in error.errors():
+            place, name = each["loc"][0], str(each["loc"][-1])
+            if place == "path":  # Such as /deals/abc, which can't be a deal
+                return on_not_found(request, NotFound(name.removesuffix("_id")))
         return _invalid([_in_plain_english(each) for each in error.errors()])
 
     @app.exception_handler(Invalid)

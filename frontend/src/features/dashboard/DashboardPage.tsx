@@ -1,20 +1,21 @@
-import { type ReactNode, useState } from "react";
-import { Link } from "react-router";
+import { useState } from "react";
 import { useDashboard } from "../../api/dashboard";
-import type { Activity, Dashboard } from "../../api/types";
+import type { Dashboard } from "../../api/types";
 import { Button } from "../../components/Button";
+import { ExpectedRevenue } from "../../components/ExpectedRevenue";
+import { Figure } from "../../components/Figure";
 import { PageHeading } from "../../components/PageHeading";
 import { Panel } from "../../components/Panel";
 import { Loaded } from "../../components/States";
 import { count, formatNearDate, formatWeekday, money, monthName, toPlainDate } from "../../lib/format";
-import { reducedMotion } from "../../lib/motion";
 import { STAGES } from "../../lib/stages";
 import { ActivityIcon } from "../activities/ActivityIcon";
-import { useFollowUp } from "../activities/useFollowUp";
 import { DealForm } from "../deals/DealForm";
 import { DealsChart, RevenueChart } from "./charts";
 import styles from "./Dashboard.module.css";
+import { FollowUps } from "./FollowUps";
 import { Funnel } from "./Funnel";
+import { RecordLink } from "./RecordLink";
 
 const WIDE = { flex: "2 1 400px" };
 const NARROW = { flex: "1 1 200px" };
@@ -57,30 +58,30 @@ function Panels({ dashboard }: { dashboard: Dashboard }) {
   return (
     <>
       <section aria-label="Key figures" className={styles.figures}>
-        <Figure
+        <KeyFigure
           label="Revenue won this month"
           color="var(--sea-green)"
           note={`${money(lastMonth.revenue)} in ${lastMonthName}`}
         >
           {money(thisMonth.revenue)}
-        </Figure>
-        <Figure
+        </KeyFigure>
+        <KeyFigure
           label="Deals won this month"
           color="var(--marigold)"
           note={`${lastMonth.deals} in ${lastMonthName}`}
         >
           {thisMonth.deals}
-        </Figure>
-        <Figure
+        </KeyFigure>
+        <KeyFigure
           label="Open pipeline"
           color="var(--coral)"
           note={`${count(open.deals, "open deal")}, ${open.late} late`}
         >
           {money(open.value)}
-        </Figure>
-        <Figure label="Expected revenue" color="var(--cerulean)" note="Value times probability">
+        </KeyFigure>
+        <KeyFigure label="Expected revenue" color="var(--cerulean)" note="Value times probability">
           {money(open.expected_revenue)}
-        </Figure>
+        </KeyFigure>
       </section>
       <div className={styles.row}>
         <Panel title="Revenue won" subtitle="By month, last 12 months" style={WIDE}>
@@ -123,7 +124,7 @@ function Panels({ dashboard }: { dashboard: Dashboard }) {
               ))}
             </ol>
           ) : (
-            <p className={styles.quiet}>Nothing yet.</p>
+            <p className={styles.quiet}>Nothing yet. What you log on a contact or deal shows here.</p>
           )}
         </Panel>
       </div>
@@ -131,21 +132,23 @@ function Panels({ dashboard }: { dashboard: Dashboard }) {
   );
 }
 
-interface FigureProps {
+interface KeyFigureProps {
   label: string;
   color: string;
   note: string;
-  children: ReactNode;
+  children: string | number;
 }
 
-function Figure({ label, color, note, children }: FigureProps) {
+function KeyFigure({ label, color, note, children }: KeyFigureProps) {
   return (
     <div role="group" aria-label={label} className={styles.figure}>
       <span className={styles.label}>
         <span style={{ background: color }} />
         {label}
       </span>
-      <span className={`mono ${styles.number}`}>{children}</span>
+      <Figure size={30} spacing={-0.04} className={styles.number}>
+        {children}
+      </Figure>
       <span className={styles.note}>{note}</span>
     </div>
   );
@@ -173,85 +176,9 @@ function OpenPipeline({ stages }: { stages: Dashboard["open_pipeline"]["stages"]
               style={{ width: percent(expected_revenue, value), background: STAGES[stage].color }}
             />
           </div>
-          <span className={styles.expected}>
-            Expected <span className="mono">{money(expected_revenue)}</span>
-          </span>
+          <ExpectedRevenue amount={expected_revenue} />
         </li>
       ))}
     </ol>
-  );
-}
-
-function RecordLink({ activity }: { activity: Activity }) {
-  return activity.deal_id === null ? (
-    <Link to={`/contacts/${activity.contact_id}`}>{activity.contact_name}</Link>
-  ) : (
-    <Link to={`/deals/${activity.deal_id}`}>{activity.deal_name}</Link>
-  );
-}
-
-/** Long enough to see a follow-up crossed out and gone. Matches the CSS. */
-const LEAVING = 500;
-
-function FollowUps({ activities, today }: { activities: Activity[]; today: string }) {
-  // One that's just been ticked stays in its place until it has left
-  const [leaving, setLeaving] = useState<{ activity: Activity; index: number }[]>([]);
-  const isLeaving = (id: number) => leaving.some(({ activity }) => activity.id === id);
-  const shown = activities.filter(({ id }) => !isLeaving(id));
-  for (const { activity, index } of leaving.toSorted((a, b) => a.index - b.index)) {
-    shown.splice(index, 0, activity);
-  }
-
-  async function finish(activity: Activity, saved: Promise<void>) {
-    if (reducedMotion()) return;
-    const index = shown.findIndex(({ id }) => id === activity.id);
-    setLeaving((others) => [...others, { activity, index }]);
-    // If it couldn't be saved, it's still one of the activities, so it comes back
-    await Promise.all([saved, new Promise((resolve) => setTimeout(resolve, LEAVING))]);
-    setLeaving((others) => others.filter((other) => other.activity.id !== activity.id));
-  }
-
-  if (!shown.length) return <p className={styles.quiet}>Nothing to follow up.</p>;
-  return (
-    <ol>
-      {shown.map((activity) => (
-        <FollowUp
-          key={activity.id}
-          activity={activity}
-          today={today}
-          leaving={isLeaving(activity.id)}
-          onDone={(saved) => finish(activity, saved)}
-        />
-      ))}
-    </ol>
-  );
-}
-
-interface FollowUpProps {
-  activity: Activity;
-  today: string;
-  leaving: boolean;
-  onDone: (saved: Promise<void>) => void;
-}
-
-function FollowUp({ activity, today, leaving, onDone }: FollowUpProps) {
-  const { done, setDone } = useFollowUp(activity);
-  const day = formatNearDate(activity.follow_up_date ?? today, today);
-  return (
-    <li className={styles.item} data-leaving={leaving}>
-      <input
-        type="checkbox"
-        aria-label={`Mark done: ${activity.description}`}
-        checked={done || leaving}
-        onChange={() => !leaving && onDone(setDone(true))}
-      />
-      <div className={styles.words}>
-        <p>{activity.description}</p>
-        <RecordLink activity={activity} />
-      </div>
-      <span className={styles.day} data-overdue={activity.overdue}>
-        {activity.overdue ? `Overdue, ${day}` : day}
-      </span>
-    </li>
   );
 }

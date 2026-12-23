@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from typing import Literal, get_args
 
 from sqlalchemy import (
     Boolean,
@@ -16,8 +17,8 @@ from sqlalchemy.types import TypeDecorator
 
 from backend.deals.stages import STAGES
 
-STATUSES = ("lead", "qualified", "customer")
-ACTIVITY_KINDS = ("note", "call", "email")
+Status = Literal["lead", "qualified", "customer"]
+ActivityKind = Literal["note", "call", "email"]
 STAGE_CHANGE = "stage_change"
 
 
@@ -59,7 +60,7 @@ contacts = Table(
     Column("status", String, nullable=False),
     Column("created_at", UtcDateTime, nullable=False),
 )
-contacts.append_constraint(CheckConstraint(contacts.c.status.in_(STATUSES), name="known_status"))
+contacts.append_constraint(CheckConstraint(contacts.c.status.in_(get_args(Status)), name="known_status"))
 
 deals = Table(
     "deals",
@@ -98,7 +99,7 @@ activities = Table(
     Column("created_at", UtcDateTime, nullable=False),
 )
 activities.append_constraint(
-    CheckConstraint(activities.c.kind.in_((*ACTIVITY_KINDS, STAGE_CHANGE)), name="known_kind")
+    CheckConstraint(activities.c.kind.in_((*get_args(ActivityKind), STAGE_CHANGE)), name="known_kind")
 )
 activities.append_constraint(
     CheckConstraint(

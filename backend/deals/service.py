@@ -4,31 +4,28 @@ from typing import Any
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend.activities import stage_changes
-from backend.contacts import service as contacts
 from backend.core import clock
 from backend.core.errors import Invalid, NotFound
-from backend.core.tables import STAGE_CHANGE, activities, deals
-from backend.core.tables import contacts as contacts_table
-from backend.core.tables import organizations as organizations_table
+from backend.core.links import check_links
+from backend.core.tables import STAGE_CHANGE, activities, contacts, deals, organizations
 from backend.deals import board
 from backend.deals.stages import USUAL_PROBABILITY, furthest, is_late, is_open
-from backend.organizations import service as organizations
 
 
 def _query():
     own_entries = select(func.count()).where(activities.c.deal_id == deals.c.id)
     return select(
         deals,
-        organizations_table.c.name.label("organization_name"),
-        contacts_table.c.name.label("contact_name"),
-        contacts_table.c.email.label("contact_email"),
+        organizations.c.name.label("organization_name"),
+        contacts.c.name.label("contact_name"),
+        contacts.c.email.label("contact_email"),
         own_entries.where(activities.c.kind != STAGE_CHANGE).scalar_subquery().label("activity_count"),
         own_entries.where(activities.c.kind == STAGE_CHANGE)
         .scalar_subquery()
         .label("stage_change_count"),
     ).select_from(
-        deals.outerjoin(organizations_table, deals.c.organization_id == organizations_table.c.id).outerjoin(
-            contacts_table, deals.c.contact_id == contacts_table.c.id
+        deals.outerjoin(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
+            contacts, deals.c.contact_id == contacts.c.id
         )
     )
 
@@ -65,14 +62,6 @@ def get(connection: Connection, deal_id: int) -> dict[str, Any]:
     return _with_worked_out_fields(row)
 
 
-def check_exists(connection: Connection, deal_id: int | None) -> None:
-    """For an activity that's being linked to a deal."""
-    if deal_id is None:
-        return
-    if connection.execute(select(deals.c.id).where(deals.c.id == deal_id)).first() is None:
-        raise Invalid("deal_id", "This deal doesn't exist. It may have been deleted.")
-
-
 def _check_close_date(stage: str, close_date: date | None) -> None:
     if is_open(stage):
         return
@@ -84,8 +73,7 @@ def _check_close_date(stage: str, close_date: date | None) -> None:
 
 def add(connection: Connection, fields: dict[str, Any], when: datetime | None = None) -> int:
     when = when or clock.now()
-    organizations.check_exists(connection, fields.get("organization_id"))
-    contacts.check_exists(connection, fields.get("contact_id"))
+    check_links(connection, fields)
     stage = fields["stage"]
     values = {"probability": USUAL_PROBABILITY[stage], **fields}
     if not is_open(stage) and values.get("close_date") is None:
@@ -128,8 +116,7 @@ def change_stage(
 
 def edit(connection: Connection, deal_id: int, fields: dict[str, Any]) -> None:
     deal = get(connection, deal_id)
-    organizations.check_exists(connection, fields.get("organization_id"))
-    contacts.check_exists(connection, fields.get("contact_id"))
+    check_links(connection, fields)
     others = {name: value for name, value in fields.items() if name != "stage"}
     new_stage = fields.get("stage", deal["stage"])
     if new_stage != deal["stage"]:

@@ -1,16 +1,16 @@
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import insert
 from sqlalchemy.exc import IntegrityError
 
 from backend.core import clock
 from backend.core.tables import activities, deals
 from backend.main import app
+from backend.tests.conftest import open_app
 
 
 def test_changes_are_still_there_after_a_restart(api):
     api.organization(name="Kept")
-    with TestClient(app) as restarted:
+    with open_app() as restarted:
         assert [each["name"] for each in restarted.get("/api/organizations").json()] == ["Kept"]
 
 

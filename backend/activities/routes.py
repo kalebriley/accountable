@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from backend.activities import service as activities
 from backend.activities.schemas import Activity, ActivityEdit, NewActivity
 from backend.core.db import Db
+from backend.core.fields import RecordId
 
 router = APIRouter(prefix="/activities")
 
@@ -13,11 +14,11 @@ def add_activity(entered: NewActivity, db: Db):
 
 
 @router.patch("/{activity_id}", response_model=Activity)
-def edit_activity(activity_id: int, entered: ActivityEdit, db: Db):
+def edit_activity(activity_id: RecordId, entered: ActivityEdit, db: Db):
     activities.edit(db, activity_id, entered.sent())
     return activities.get(db, activity_id)
 
 
 @router.delete("/{activity_id}", status_code=204)
-def delete_activity(activity_id: int, db: Db) -> None:
+def delete_activity(activity_id: RecordId, db: Db) -> None:
     activities.remove(db, activity_id)

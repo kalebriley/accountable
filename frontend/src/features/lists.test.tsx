@@ -39,6 +39,21 @@ test("contacts can be filtered by status and searched together", async () => {
   expect(names()).toEqual(["Bob"]);
 });
 
+test("choosing a status goes back to the first page", async () => {
+  fakeBackend({
+    "GET /contacts": Array.from({ length: 40 }, (_, index) =>
+      contact({ id: index + 1, name: `Person ${index + 1}`, status: index < 30 ? "customer" : "lead" }),
+    ),
+  });
+  show(<ContactsPage />);
+  const next = await screen.findByRole("button", { name: "Next" });
+  await userEvent.click(next);
+  await userEvent.click(next);
+  expect(screen.getByText("25 to 36 of 40")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Customer 30" }));
+  expect(screen.getByText("1 to 12 of 30")).toBeInTheDocument();
+});
+
 test("deals are listed with the latest close date first, and late ones marked", async () => {
   fakeBackend({
     "GET /deals": [

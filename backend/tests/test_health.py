@@ -1,10 +1,8 @@
-from fastapi.testclient import TestClient
-
-from backend.main import app
+from backend.tests.conftest import open_app
 
 
 def test_health_says_ok():
-    response = TestClient(app).get("/api/health")
+    response = open_app().get("/api/health")
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}

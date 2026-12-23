@@ -14,7 +14,7 @@
     "dev:backend": "uv run uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend",
     "test": "concurrently --group --names backend,frontend,e2e \"npm run test:backend\" \"npm run test:frontend\" \"npm run test:e2e\"",
     "test:backend": "uv run pytest",
-    "test:frontend": "npm run test --workspace frontend",
+    "test:frontend": "npm run typecheck --workspace frontend && npm run test --workspace frontend",
     "test:e2e": "playwright test --forbid-only",
     "seed": "uv run python -m backend.sample_data.seed"
   },

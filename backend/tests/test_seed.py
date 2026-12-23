@@ -1,12 +1,10 @@
 from collections import Counter
 
 import pytest
-from fastapi.testclient import TestClient
 
 from backend.deals.stages import FUNNEL_STAGES
-from backend.main import app
 from backend.sample_data import seed
-from backend.tests.conftest import Api
+from backend.tests.conftest import Api, open_app
 
 fill_for_real = seed.fill
 
@@ -56,7 +54,7 @@ def test_none_of_the_addresses_are_real(filled, api):
 )
 def test_the_history_makes_sense_whatever_day_its_loaded(filled, set_time, today):
     set_time(today)
-    with TestClient(app) as client:
+    with open_app() as client:
         api = Api(client)
         _, _, deals, timelines = everything(api)
         assert api.get("/dashboard")["months"][-1]["deals"] == 3
@@ -74,14 +72,14 @@ def test_the_history_makes_sense_whatever_day_its_loaded(filled, set_time, today
 def test_a_restart_changes_nothing(filled, api):
     api.delete("/organizations/1")
     before = everything(api)
-    with TestClient(app) as restarted:
+    with open_app() as restarted:
         assert everything(Api(restarted)) == before
 
 
 def test_an_emptied_database_isnt_filled_again(filled, api):
     for organization in api.get("/organizations"):
         api.delete(f"/organizations/{organization['id']}")
-    with TestClient(app) as restarted:
+    with open_app() as restarted:
         assert restarted.get("/api/organizations").json() == []
 
 

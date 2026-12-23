@@ -21,7 +21,7 @@ export function fakeBackend(answers: Answers) {
     calls.push({ call, body: body ? JSON.parse(body as string) : undefined });
     if (!(call in answers)) throw new Error(`The test has no answer for ${call}`);
     const found = answers[call];
-    const answer = typeof found === "function" ? found() : found;
+    const answer = typeof found === "function" ? await found() : found;
     return answer instanceof Response ? answer.clone() : Response.json(answer);
   });
   /** What was sent to change something, leaving out the reads. */

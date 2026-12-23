@@ -1,23 +1,14 @@
 """What the activity routes accept and return, and the checks on what's entered."""
 
 from datetime import date, datetime
-from typing import Annotated, Any, Literal
+from typing import Annotated, Literal
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, BeforeValidator
+from pydantic import AfterValidator, AwareDatetime, BaseModel
 
 from backend.core import clock
-from backend.core.fields import Entered, OptionalDate
+from backend.core.fields import Entered, OptionalDate, RecordId, required_text
+from backend.core.tables import ActivityKind
 from backend.deals.stages import Stage
-
-ActivityKind = Literal["note", "call", "email"]
-
-
-def _description(value: Any) -> str:
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError("Enter a description")
-    if len(value.strip()) > 5000:
-        raise ValueError("Use 5,000 characters or fewer")
-    return value.strip()
 
 
 def _not_in_the_future(value: datetime) -> datetime:
@@ -26,7 +17,7 @@ def _not_in_the_future(value: datetime) -> datetime:
     return value
 
 
-Description = Annotated[str, BeforeValidator(_description)]
+Description = Annotated[str, required_text("Enter a description", 5000)]
 PastTime = Annotated[AwareDatetime, AfterValidator(_not_in_the_future)]
 
 
@@ -39,8 +30,8 @@ class ActivityEdit(Entered):
 
 
 class NewActivity(ActivityEdit):
-    contact_id: int | None = None
-    deal_id: int | None = None
+    contact_id: RecordId | None = None
+    deal_id: RecordId | None = None
     kind: ActivityKind
     description: Description
     happened_at: PastTime
@@ -48,7 +39,7 @@ class NewActivity(ActivityEdit):
 
 class Activity(BaseModel):
     id: int
-    kind: Literal["note", "call", "email", "stage_change"]
+    kind: ActivityKind | Literal["stage_change"]
     contact_id: int | None
     contact_name: str | None
     deal_id: int | None

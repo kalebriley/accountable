@@ -1,13 +1,10 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { useState } from "react";
 import { Link } from "react-router";
 import { useOrganizations } from "../../api/organizations";
 import type { Organization } from "../../api/types";
-import { Button } from "../../components/Button";
-import { DataTable, type features } from "../../components/DataTable";
-import { PageHeading } from "../../components/PageHeading";
-import { EmptyState, Loaded } from "../../components/States";
-import { count, money, shortWebsite } from "../../lib/format";
+import type { features } from "../../components/DataTable";
+import { ListPage } from "../../components/ListPage";
+import { money, shortWebsite } from "../../lib/format";
 import { DeleteOrganization, OrganizationForm } from "./OrganizationForm";
 
 const column = createColumnHelper<typeof features, Organization>();
@@ -45,48 +42,17 @@ const columns = column.columns([
   }),
 ]);
 
-type OpenDialog = { action: "add" } | { action: "edit" | "delete"; organization: Organization };
-
 export function OrganizationsPage() {
-  const query = useOrganizations();
-  const [dialog, setDialog] = useState<OpenDialog>();
-  const close = () => setDialog(undefined);
-  const addButton = (
-    <Button look="primary" icon="add" onClick={() => setDialog({ action: "add" })}>
-      Add organization
-    </Button>
-  );
-
   return (
-    <>
-      <PageHeading title="Organizations" subtitle={query.data && count(query.data.length, "organization")}>
-        {query.data?.length !== 0 && addButton}
-      </PageHeading>
-      <Loaded query={query}>
-        {(organizations) =>
-          organizations.length ? (
-            <DataTable
-              things="organizations"
-              data={organizations}
-              columns={columns}
-              defaultSort={{ id: "name", desc: false }}
-              onEdit={(organization) => setDialog({ action: "edit", organization })}
-              onDelete={(organization) => setDialog({ action: "delete", organization })}
-            />
-          ) : (
-            <EmptyState title="No organizations yet" action={addButton}>
-              Add the first company you do business with.
-            </EmptyState>
-          )
-        }
-      </Loaded>
-      {dialog?.action === "add" && <OrganizationForm onClose={close} />}
-      {dialog?.action === "edit" && (
-        <OrganizationForm organization={dialog.organization} onClose={close} />
-      )}
-      {dialog?.action === "delete" && (
-        <DeleteOrganization organization={dialog.organization} onClose={close} />
-      )}
-    </>
+    <ListPage
+      title="Organizations"
+      thing="organization"
+      query={useOrganizations()}
+      columns={columns}
+      defaultSort={{ id: "name", desc: false }}
+      firstStep="Add the first company you do business with."
+      form={(organization, onClose) => <OrganizationForm organization={organization} onClose={onClose} />}
+      deletion={(organization, onClose) => <DeleteOrganization organization={organization} onClose={onClose} />}
+    />
   );
 }

@@ -78,3 +78,13 @@ def test_marking_a_follow_up_done_and_undone(api):
 def test_removing_a_follow_up_date_forgets_that_it_was_done(api):
     activity = api.activity(deal_id=api.deal()["id"], follow_up_date="2026-06-14", done=True)
     assert api.patch(f"/activities/{activity['id']}", follow_up_date=None)["done"] is False
+
+
+def test_a_new_date_reopens_a_follow_up_that_was_done(api):
+    deal = api.deal()
+    logged = api.activity(deal_id=deal["id"], follow_up_date="2026-06-20", done=True)
+    path = f"/activities/{logged['id']}"
+    assert api.patch(path, description="Spoke again")["done"] is True
+    assert api.patch(path, follow_up_date="2026-06-20")["done"] is True
+    assert api.patch(path, follow_up_date="2026-06-25")["done"] is False
+    assert api.patch(path, follow_up_date="2026-06-26", done=True)["done"] is True

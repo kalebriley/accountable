@@ -85,23 +85,6 @@
   cursor: pointer;
 }
 
-.followUp input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: #04785a;
-}
-
-.followUp input:checked {
-  animation: tick 240ms ease-out;
-}
-
-@keyframes tick {
-  50% {
-    transform: scale(1.25);
-  }
-}
-
 .followUp[data-overdue="true"] {
   background: var(--raspberry-tint);
   color: var(--raspberry-text);

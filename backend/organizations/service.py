@@ -3,7 +3,7 @@ from typing import Any
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend.core import clock
-from backend.core.errors import Invalid, NotFound
+from backend.core.errors import NotFound
 from backend.core.tables import contacts, deals, organizations
 from backend.deals.stages import OPEN_STAGES
 
@@ -37,15 +37,6 @@ def get(connection: Connection, organization_id: int) -> dict[str, Any]:
     if row is None:
         raise NotFound("organization")
     return dict(row)
-
-
-def check_exists(connection: Connection, organization_id: int | None) -> None:
-    """For a contact or deal that's being linked to an organization."""
-    if organization_id is None:
-        return
-    found = select(organizations.c.id).where(organizations.c.id == organization_id)
-    if connection.execute(found).first() is None:
-        raise Invalid("organization_id", "This organization doesn't exist. It may have been deleted.")
 
 
 def add(connection: Connection, fields: dict[str, Any]) -> int:

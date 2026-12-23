@@ -34,6 +34,9 @@ test("an activity logged on a deal shows on its main contact, and its follow-up 
   const edited = page.getByRole("listitem").filter({ hasText: "Legal want one more change." });
   await expect(edited).toBeVisible();
   await edited.getByRole("button", { name: "Delete activity" }).click();
+  await expect(page.getByRole("dialog", { name: "Delete “Legal want one more change.”?" })).toContainText(
+    "Its follow-up will be deleted too. Warehouse scanning will be kept.",
+  );
   await button(page, "Delete activity").last().click();
   await expect(edited).toHaveCount(0);
 });

@@ -45,7 +45,7 @@ test("shows the four figures, and every month to screen readers", async () => {
   );
   expect(screen.getByRole("img", { name: /Deals won by month. January: 0 deals, February: 1 deal,/ })).toBeInTheDocument();
   expect(screen.getAllByText("42% of value")).toHaveLength(5);
-  expect(screen.getByText("Nothing to follow up.")).toBeInTheDocument();
+  expect(screen.getByText(/^Nothing to follow up\. To plan one,/)).toBeInTheDocument();
 });
 
 test("a database with nothing in it still shows", async () => {
@@ -65,7 +65,7 @@ test("a database with nothing in it still shows", async () => {
     },
   });
   show(<DashboardPage />);
-  expect(await screen.findByText("Nothing yet.")).toBeInTheDocument();
+  expect(await screen.findByText(/^Nothing yet\. What you log/)).toBeInTheDocument();
   expect(document.body.innerHTML).not.toContain("NaN");
 });
 
@@ -85,7 +85,7 @@ test("a follow-up is marked done from here", async () => {
   expect(item.getByText("Overdue, Dec 16")).toBeInTheDocument();
   expect(item.getByRole("link", { name: "Website" })).toHaveAttribute("href", "/deals/1");
   await userEvent.click(box);
-  expect(await screen.findByText("Nothing to follow up.")).toBeInTheDocument();
+  expect(await screen.findByText(/^Nothing to follow up\. To plan one,/)).toBeInTheDocument();
   expect(backend.changes()[0].body).toEqual({ done: true });
 });
 

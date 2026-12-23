@@ -7,11 +7,11 @@ import { DeleteDialog } from "../../components/DeleteDialog";
 import { FormDialog } from "../../components/Dialog";
 import { Fields, SelectField, TextField } from "../../components/Field";
 import { useMessage } from "../../components/Message";
-import { checkName, checkProbability, checkValue, parseWhole } from "../../lib/checks";
+import { checkName, checkProbability, checkValue, parsePercent, parseWhole } from "../../lib/checks";
 import { count, toPlainDate } from "../../lib/format";
 import { type LinkedRecord, linkOptions, toId } from "../../lib/links";
 import { STAGE_NAMES, STAGES } from "../../lib/stages";
-import { useForm } from "../../lib/useForm";
+import { pick, useForm } from "../../lib/useForm";
 
 /** What a new deal starts with, depending on where it's added from. */
 export interface NewDeal {
@@ -66,26 +66,28 @@ export function DealForm({ deal, start = {}, onClose }: DealFormProps) {
         organization_id: toId(values.organization_id),
         contact_id: toId(values.contact_id),
         value: parseWhole(values.value),
-        probability: parseWhole(values.probability.replace(/%/g, "")),
+        probability: parsePercent(values.probability),
         close_date: values.close_date || null,
       };
-      const fields = Object.fromEntries([...sent].map((name) => [name, parsed[name]]));
+      const fields = pick(parsed, sent);
       await saving.mutateAsync({ id: deal?.id, fields });
       showMessage(deal ? "Deal saved" : "Deal added");
-      onClose();
     },
+    onSaved: onClose,
   });
 
   /** Shows what the backend will set for this stage, so what's saved is what was on screen. */
   function changeStage(stage: string) {
     form.change("stage", stage);
+    const { open, probability } = STAGES[stage as Stage];
     const backToStart = stage === initial.stage;
-    const usual = String(STAGES[stage as Stage].probability);
-    const closing = !STAGES[stage as Stage].open && !backToStart;
+    const closing = !open && !backToStart;
+    // A new deal has no date of its own to go back to: any it started with was for being closed
+    const startDate = deal || backToStart ? initial.close_date : "";
     form.fill({
-      probability: backToStart ? initial.probability : usual,
+      probability: backToStart ? initial.probability : String(probability),
       ...(closing && { close_date: today }),
-      ...(!closing && !form.touched.has("close_date") && { close_date: initial.close_date }),
+      ...(!closing && !form.touched.has("close_date") && { close_date: startDate }),
     });
   }
 

@@ -40,13 +40,3 @@ export const STATUSES: Record<Status, Look & { label: string }> = {
   customer: { ...blue, label: "Customer" },
 };
 export const STATUS_NAMES = Object.keys(STATUSES) as Status[];
-
-/** The value and expected revenue of the open deals among these. */
-export function openTotals(deals: { stage: Stage; value: number; probability: number }[]) {
-  const open = deals.filter((deal) => STAGES[deal.stage].open);
-  return {
-    count: open.length,
-    value: open.reduce((sum, deal) => sum + deal.value, 0),
-    expected: open.reduce((sum, deal) => sum + deal.value * deal.probability, 0) / 100,
-  };
-}

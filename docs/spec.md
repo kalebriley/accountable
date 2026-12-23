@@ -21,7 +21,7 @@ The intent and the brand left these open, or pulled against each other. All five
 - Adding and editing happen in a dialog over the current page. A failed check shows beside its field, and nothing typed is lost.
 - After a save or delete, a short message confirms it. If the backend can't be reached, the page says so and offers to try again.
 - Screens with nothing to show say so and offer the next step, such as "No deals yet" with an **Add deal** button.
-- Money is shown in US dollars, such as `$84,000`. Dates are shown as `Dec 22, 2026`. "Today" is the date on the computer running the app.
+- Money is shown in US dollars, such as `$84,000`. Dates are shown as `Dec 22, 2026`. The dashboard uses shorter ones, such as "Today", "Yesterday" and `Dec 19`, and `Tuesday, December 22` under its heading. A follow-up due today or yesterday says so. "Today" is the date on the computer running the app.
 
 ### 1.2 Tables
 
@@ -84,14 +84,14 @@ Each page has edit and delete buttons. Deleting from a record's page returns to 
 
 - An activity belongs to one contact or one deal. It's logged from that record's page.
 - It has a type (note, call or email), a description, and when it happened, which starts as now. A follow-up date is optional.
-- A follow-up can be marked done, and undone, from the dashboard or the timeline.
+- A follow-up can be marked done, and undone, from the dashboard or the timeline. Giving it a new date makes it one to do again.
 - A follow-up due today or later is upcoming. One due before today is overdue. It stays on the dashboard until it's done, even if its deal has closed.
 - Timelines run newest first. A contact's timeline also includes the activities and stage changes of the deals where they're the main contact, labelled with the deal's name.
 - Stage changes are written by the app and can't be edited or deleted on their own.
 
 ### 1.7 Deleting
 
-Every delete asks first, names the record and says what happens to linked ones, with their numbers.
+Every delete asks first, names the record (an activity by how its description starts) and says what happens to linked ones, with their numbers.
 
 | Deleted | Kept, and unlinked | Deleted with it |
 |---|---|---|
@@ -119,7 +119,7 @@ Months with no sales show as zero. Charts show exact figures on hover, and each 
 | Field | Rule |
 |---|---|
 | Name | Required, up to 200 characters, not just spaces |
-| Deal value | Required, whole dollars, 0 or more |
+| Deal value | Required, whole dollars, from 0 to $1,000,000,000,000 |
 | Probability | Whole number from 0 to 100 |
 | Email | Optional. If given, looks like an email address |
 | Website | Optional. `https://` is added if missing. Only `http` and `https` links are accepted |
@@ -143,7 +143,7 @@ This is the agreed design for the MVP. It has nine screens: Dashboard, Pipeline,
   - Below 1150px: the sidebar shrinks to icons, and the dashboard's four figures become two rows of two.
   - Panels sit under each other, and a deal's figures and the sales funnel's labels rearrange, when they run out of room.
   - Below 480px, which includes phones: not in the MVP. The page keeps its 480px layout and scrolls sideways.
-- **Fonts**: Instrument Sans for headings and text. JetBrains Mono for money, numbers and dates. Instrument Serif only for the line under the dashboard's heading.
+- **Fonts**: Instrument Sans for headings and text. JetBrains Mono for money, phone numbers, percentages and the dates in tables, cards and a deal's figures. Dates that are part of a sentence or a small note, such as when an activity happened, use Instrument Sans. Instrument Serif only for the line under the dashboard's heading.
 - **Motion**: quick and quiet, and it never makes anyone wait. Each page's parts ease in, the charts draw themselves once, a pipeline card tilts when lifted and glides into place, and a follow-up is crossed out before it goes. Nothing repeats or loops.
 - **Primary button**: Sea Green with Midnight text, one per screen area.
 
@@ -194,7 +194,7 @@ One SQLite file, ignored by git, with foreign keys turned on.
 
 ### 3.3 API
 
-JSON under `/api`. Errors in what was entered return 422 with the field and a plain message. A missing record returns 404.
+JSON under `/api`. It only answers requests made to `127.0.0.1` or `localhost`, so a website can't reach it by pointing its own address at this computer. Errors in what was entered return 422 with the field and a plain message. A missing record returns 404.
 
 | Route | Does |
 |---|---|

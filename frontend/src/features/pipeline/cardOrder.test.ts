@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { Deal } from "../../api/types";
 import { deal } from "../../test-support";
-import { applyMove, arrowMove, changesNothing, column, columnTotals } from "./cardOrder";
+import { applyMove, arrowMove, changesNothing, column, totals } from "./cardOrder";
 
 const TODAY = "2026-06-15";
 
@@ -70,10 +70,10 @@ describe("moving to another column", () => {
 });
 
 test("totals follow every move", () => {
-  expect(columnTotals(column(board, "New"))).toEqual({ count: 3, value: 7000, expected: 930 });
+  expect(totals(column(board, "New"))).toEqual({ count: 3, value: 7000, expected: 930 });
   const after = applyMove(board, { dealId: 3, stage: "Won", position: 0 }, TODAY);
-  expect(columnTotals(column(after, "New"))).toEqual({ count: 2, value: 3000, expected: 530 });
-  expect(columnTotals(column(after, "Won"))).toEqual({ count: 3, value: 6000, expected: 0 });
+  expect(totals(column(after, "New"))).toEqual({ count: 2, value: 3000, expected: 530 });
+  expect(totals(column(after, "Won"))).toEqual({ count: 3, value: 6000, expected: 0 });
 });
 
 test("the board it started from isn't changed, so a failed move can go back", () => {

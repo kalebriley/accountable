@@ -16,9 +16,9 @@ export function Layout() {
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26">
-            <rect x="1" y="14" width="6" height="11" rx="2" fill="#F78C6B" />
-            <rect x="10" y="8" width="6" height="17" rx="2" fill="#FFC145" />
-            <rect x="19" y="1" width="6" height="24" rx="2" fill="#06D6A0" />
+            <rect x="1" y="14" width="6" height="11" rx="2" fill="var(--coral)" />
+            <rect x="10" y="8" width="6" height="17" rx="2" fill="var(--marigold)" />
+            <rect x="19" y="1" width="6" height="24" rx="2" fill="var(--sea-green)" />
           </svg>
           <span className={styles.words}>Accountable</span>
         </div>

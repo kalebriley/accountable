@@ -1,0 +1,8 @@
+.expected {
+  color: var(--quiet-text);
+  font-size: 12.5px;
+}
+
+.expected > span {
+  font-weight: 500;
+}

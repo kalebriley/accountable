@@ -32,6 +32,12 @@
   --text: var(--midnight);
   --quiet-text: #4a6572;
 
+  /* Dark enough for the white tick on it */
+  --checkbox: #04785a;
+
+  /* How things move: quick to start, slow to settle */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
   --sans: "Instrument Sans Variable", Arial, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
   --mono: "JetBrains Mono Variable", Menlo, Consolas, monospace;

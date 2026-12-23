@@ -1,5 +1,5 @@
 import type { Deal, Stage } from "../../api/types";
-import { STAGES } from "../../lib/stages";
+import { STAGE_NAMES, STAGES } from "../../lib/stages";
 
 /** Puts a deal at a place in a stage's column. The top is position 0. */
 export interface Move {
@@ -12,7 +12,8 @@ export function column(deals: Deal[], stage: Stage) {
   return deals.filter((deal) => deal.stage === stage).sort((a, b) => a.position - b.position);
 }
 
-export function columnTotals(cards: Deal[]) {
+/** The figures of some deals, such as those in a column or all the open ones. */
+export function totals(cards: Deal[]) {
   return {
     count: cards.length,
     value: cards.reduce((sum, deal) => sum + deal.value, 0),
@@ -64,8 +65,6 @@ export function changesNothing(deals: Deal[], move: Move) {
   return deal.stage === move.stage && deal.position === clamp(move.position, 0, last);
 }
 
-const STAGE_ORDER = Object.keys(STAGES) as Stage[];
-
 /** Where an arrow key takes a deal that's been picked up, or undefined if it can't go further. */
 export function arrowMove(deals: Deal[], from: Move, key: string): Move | undefined {
   if (key === "ArrowUp" || key === "ArrowDown") {
@@ -74,7 +73,7 @@ export function arrowMove(deals: Deal[], from: Move, key: string): Move | undefi
     return position < 0 || position > others.length ? undefined : { ...from, position };
   }
   if (key !== "ArrowLeft" && key !== "ArrowRight") return undefined;
-  const stage = STAGE_ORDER[STAGE_ORDER.indexOf(from.stage) + (key === "ArrowLeft" ? -1 : 1)];
+  const stage = STAGE_NAMES[STAGE_NAMES.indexOf(from.stage) + (key === "ArrowLeft" ? -1 : 1)];
   if (!stage) return undefined;
   const others = column(deals, stage).filter(({ id }) => id !== from.dealId);
   return { ...from, stage, position: Math.min(from.position, others.length) };

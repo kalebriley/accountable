@@ -7,7 +7,7 @@ import { Fields, TextArea, TextField } from "../../components/Field";
 import { useMessage } from "../../components/Message";
 import { checkName } from "../../lib/checks";
 import { count } from "../../lib/format";
-import { useForm } from "../../lib/useForm";
+import { pick, useForm } from "../../lib/useForm";
 
 interface OrganizationFormProps {
   /** The one to edit. Leave it out to add one. */
@@ -27,11 +27,11 @@ export function OrganizationForm({ organization, onClose }: OrganizationFormProp
     },
     check: (values) => ({ name: checkName(values.name, "organization") }),
     save: async (values, touched) => {
-      const fields = Object.fromEntries([...touched].map((name) => [name, values[name]]));
+      const fields = pick(values, touched);
       await saving.mutateAsync({ id: organization?.id, fields });
       showMessage(organization ? "Organization saved" : "Organization added");
-      onClose();
     },
+    onSaved: onClose,
   });
 
   return (

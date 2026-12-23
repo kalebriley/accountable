@@ -10,13 +10,20 @@ interface Options<V extends Values> {
   /** Quick checks before saving. The backend makes every check again. */
   check: (values: V) => Errors<V>;
   /** Saves the form. `touched` are the fields the user filled in or changed. */
-  save: (values: V, touched: Set<keyof V>) => Promise<void>;
+  save: (values: V, touched: Set<keyof V & string>) => Promise<void>;
+  /** Called once it's saved, unless the form has been closed in the meantime. */
+  onSaved: () => void;
+}
+
+/** Only the fields with these names. */
+export function pick(fields: Record<string, unknown>, names: Iterable<string>) {
+  return Object.fromEntries([...names].map((name) => [name, fields[name]]));
 }
 
 /** Holds what's typed in a form, and shows each problem beside its field. */
-export function useForm<V extends Values>({ initial, check, save }: Options<V>) {
+export function useForm<V extends Values>({ initial, check, save, onSaved }: Options<V>) {
   const [values, setValues] = useState(initial);
-  const [touched, setTouched] = useState<Set<keyof V>>(new Set());
+  const [touched, setTouched] = useState<Set<keyof V & string>>(new Set());
   const [errors, setErrors] = useState<Errors<V>>({});
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -30,7 +37,7 @@ export function useForm<V extends Values>({ initial, check, save }: Options<V>) 
   }
 
   /** The user changed a field. */
-  function change(name: keyof V, value: string) {
+  function change(name: keyof V & string, value: string) {
     setValues((before) => ({ ...before, [name]: value }));
     setTouched((before) => new Set(before).add(name));
     setErrors((before) => ({ ...before, [name]: undefined }));
@@ -57,6 +64,8 @@ export function useForm<V extends Values>({ initial, check, save }: Options<V>) 
     setSaving(true);
     try {
       await save(values, touched);
+      // By now another form could be open, and it must stay open
+      if (formRef.current) onSaved();
     } catch (error) {
       const fields = error instanceof RequestError ? error.fields : {};
       const known = Object.entries(fields).filter(([name]) => name in initial);

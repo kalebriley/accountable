@@ -1,8 +1,15 @@
-import { test as withServers } from "@playwright/test";
-import { Servers } from "./servers";
-import { button, dialog, expect, names, resetData, row, search, test } from "./support";
-
-const SECTIONS = ["Dashboard", "Organizations", "Contacts", "Deals", "Pipeline"];
+import {
+  button,
+  dialog,
+  expect,
+  names,
+  resetData,
+  row,
+  search,
+  SECTIONS,
+  test,
+  testWithOwnServers,
+} from "./support";
 
 test("every section opens from the sidebar, with an address of its own", async ({ page }) => {
   await page.goto("/");
@@ -35,20 +42,8 @@ test("the reset command brings back the sample data while the app is open", asyn
   await expect(row(page, "Calder Logistics")).toBeVisible();
 });
 
-const ownServers = withServers.extend<{ servers: Servers }>({
-  servers: async ({}, use, { parallelIndex }) => {
-    const servers = new Servers(50 + parallelIndex);
-    try {
-      await servers.start();
-      await use(servers);
-    } finally {
-      await servers.stop();
-    }
-  },
-});
-
-ownServers("a new database has sample data, and changes last after a restart", async ({ page, servers }) => {
-  await page.goto(servers.url);
+testWithOwnServers("a new database has sample data, and changes last after a restart", async ({ page, servers }) => {
+  await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Recent activity" }).getByRole("listitem")).toHaveCount(5);
   await page.getByRole("link", { name: "Pipeline" }).click();
@@ -76,8 +71,9 @@ ownServers("a new database has sample data, and changes last after a restart", a
   expect(await names(page)).not.toContain("Juniper Foods");
 });
 
-ownServers("says when the backend has stopped, and recovers", async ({ page, servers }) => {
-  await page.goto(`${servers.url}/organizations`);
+testWithOwnServers("says when the backend has stopped, and recovers", async ({ page, servers, expectError }) => {
+  expectError({ url: "/api/contacts", status: 502 });
+  await page.goto("/organizations");
   await expect(page.getByText("1 to 12 of 12")).toBeVisible();
   await servers.stopBackend();
 

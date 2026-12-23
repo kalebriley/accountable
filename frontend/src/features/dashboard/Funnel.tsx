@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Dashboard } from "../../api/types";
 import { money } from "../../lib/format";
 import { STAGES } from "../../lib/stages";
@@ -24,9 +25,10 @@ export function funnelPath(index: number, share: number, nextShare: number) {
 
 export function Funnel({ stages }: { stages: Dashboard["funnel"] }) {
   const percent = (share: number) => `${Math.round(share * 100)}% of value`;
+  const longest = Math.max(...stages.map(({ value }) => money(value).length));
   return (
     <div>
-      <ol className={styles.funnel}>
+      <ol className={styles.funnel} style={{ "--length": longest } as CSSProperties}>
         {stages.map(({ stage, value, share }) => (
           <li key={stage}>
             <span aria-hidden="true" className={styles.swatch} style={{ background: STAGES[stage].color }} />

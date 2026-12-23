@@ -6,7 +6,7 @@ from typing import Annotated, Any
 from pydantic import BaseModel, BeforeValidator
 
 from backend.activities.schemas import Activity
-from backend.core.fields import Entered, Name, OptionalDate
+from backend.core.fields import Entered, Name, OptionalDate, RecordId
 from backend.deals.stages import Stage
 
 LARGEST_VALUE = 1_000_000_000_000
@@ -41,8 +41,8 @@ Probability = Annotated[int, BeforeValidator(_probability)]
 
 class DealEdit(Entered):
     name: Name = ""
-    organization_id: int | None = None
-    contact_id: int | None = None
+    organization_id: RecordId | None = None
+    contact_id: RecordId | None = None
     stage: Stage = "New"
     value: DealValue = 0
     probability: Probability = 0

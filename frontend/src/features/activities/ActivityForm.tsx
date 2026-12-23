@@ -7,7 +7,7 @@ import { Choice, Fields, TextArea, TextField } from "../../components/Field";
 import { Icon } from "../../components/Icon";
 import { useMessage } from "../../components/Message";
 import { toPlainDateTime } from "../../lib/format";
-import { useForm } from "../../lib/useForm";
+import { pick, useForm } from "../../lib/useForm";
 
 /** The one record an activity is about. */
 export type About = { contact_id: number } | { deal_id: number };
@@ -46,13 +46,11 @@ export function ActivityForm({ activity, about, onClose }: ActivityFormProps) {
         ).toISOString(),
         follow_up_date: values.follow_up_date || null,
       };
-      const fields = activity
-        ? Object.fromEntries([...touched].map((name) => [name, parsed[name]]))
-        : { ...parsed, ...about };
+      const fields = activity ? pick(parsed, touched) : { ...parsed, ...about };
       await saving.mutateAsync({ id: activity?.id, fields });
       showMessage(activity ? "Activity saved" : "Activity logged");
-      onClose();
     },
+    onSaved: onClose,
   });
 
   return (
@@ -98,13 +96,25 @@ function checkTime(value: string) {
 }
 
 export function DeleteActivity({ activity, onClose }: { activity: Activity; onClose: () => void }) {
+  const consequences = [
+    activity.follow_up_date && "Its follow-up will be deleted too.",
+    `${activity.deal_name ?? activity.contact_name} will be kept.`,
+  ].filter(Boolean);
+
   return (
     <DeleteDialog
       kind="activity"
+      name={`“${shorten(activity.description)}”`}
       id={activity.id}
       deletion={useDelete("activities")}
-      consequences={activity.follow_up_date ? "Its follow-up will be deleted too." : undefined}
+      consequences={consequences.join(" ")}
       onClose={onClose}
     />
   );
+}
+
+/** The start of a description, on one line and ending with a whole word. */
+export function shorten(description: string) {
+  const line = description.replace(/\s+/g, " ");
+  return line.length > 60 ? `${line.slice(0, 60).replace(/ \S*$/, "")}…` : line;
 }

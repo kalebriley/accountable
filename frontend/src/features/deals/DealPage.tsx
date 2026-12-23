@@ -4,6 +4,7 @@ import { useDeal } from "../../api/deals";
 import type { DealPage as Deal, Stage } from "../../api/types";
 import { StageChip } from "../../components/Chip";
 import { Detail, RecordColumns } from "../../components/Details";
+import { Figure } from "../../components/Figure";
 import { PageHeading } from "../../components/PageHeading";
 import { Panel } from "../../components/Panel";
 import { RecordActions } from "../../components/RecordActions";
@@ -68,7 +69,7 @@ function DealRecord({ deal }: { deal: Deal }) {
 /** The deal's figures, and how far along the pipeline it's been. */
 function Progress({ deal }: { deal: Deal }) {
   const { open } = STAGES[deal.stage];
-  const figures = [
+  const figures: { label: string; figure: string; late?: boolean }[] = [
     { label: "Value", figure: money(deal.value) },
     { label: "Probability", figure: `${deal.probability}%` },
     {
@@ -78,6 +79,7 @@ function Progress({ deal }: { deal: Deal }) {
     {
       label: open ? "Expected close" : "Closed",
       figure: deal.close_date ? formatDate(deal.close_date) : "No date",
+      late: deal.late,
     },
   ];
   const last: Stage = deal.stage === "Lost" ? "Lost" : "Won";
@@ -87,10 +89,12 @@ function Progress({ deal }: { deal: Deal }) {
   return (
     <Panel label="Stage" style={{ gap: 22 }}>
       <div className={styles.figures}>
-        {figures.map(({ label, figure }) => (
+        {figures.map(({ label, figure, late }) => (
           <div key={label}>
             <span>{label}</span>
-            <span className={`mono ${styles.figure}`}>{figure}</span>
+            <Figure size={22} spacing={-0.03} className={late ? `${styles.figure} ${styles.lateDate}` : styles.figure}>
+              {figure}
+            </Figure>
           </div>
         ))}
         {deal.late && <p className={styles.late}>This deal is late</p>}

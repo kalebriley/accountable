@@ -10,7 +10,7 @@ import { checkName } from "../../lib/checks";
 import { count } from "../../lib/format";
 import { type LinkedRecord, linkOptions, toId } from "../../lib/links";
 import { STATUS_NAMES, STATUSES } from "../../lib/stages";
-import { useForm } from "../../lib/useForm";
+import { pick, useForm } from "../../lib/useForm";
 
 interface ContactFormProps {
   /** The one to edit. Leave it out to add one. */
@@ -39,13 +39,11 @@ export function ContactForm({ contact, organization, onClose }: ContactFormProps
     check: (values) => ({ name: checkName(values.name, "contact") }),
     save: async (values, touched) => {
       const parsed = { ...values, organization_id: toId(values.organization_id) };
-      const fields = contact
-        ? Object.fromEntries([...touched].map((name) => [name, parsed[name]]))
-        : parsed;
+      const fields = contact ? pick(parsed, touched) : parsed;
       await saving.mutateAsync({ id: contact?.id, fields });
       showMessage(contact ? "Contact saved" : "Contact added");
-      onClose();
     },
+    onSaved: onClose,
   });
 
   return (

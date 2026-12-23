@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from backend.contacts import service as contacts
 from backend.core.db import Db
+from backend.core.fields import RecordId
 from backend.deals import service as deals
 from backend.organizations import service as organizations
 from backend.organizations.schemas import NewOrganization, Organization, OrganizationEdit, OrganizationPage
@@ -20,7 +21,7 @@ def add_organization(entered: NewOrganization, db: Db):
 
 
 @router.get("/{organization_id}", response_model=OrganizationPage)
-def get_organization(organization_id: int, db: Db):
+def get_organization(organization_id: RecordId, db: Db):
     return {
         **organizations.get(db, organization_id),
         "contacts": contacts.list_all(db, organization_id=organization_id),
@@ -29,11 +30,11 @@ def get_organization(organization_id: int, db: Db):
 
 
 @router.patch("/{organization_id}", response_model=Organization)
-def edit_organization(organization_id: int, entered: OrganizationEdit, db: Db):
+def edit_organization(organization_id: RecordId, entered: OrganizationEdit, db: Db):
     organizations.edit(db, organization_id, entered.sent())
     return organizations.get(db, organization_id)
 
 
 @router.delete("/{organization_id}", status_code=204)
-def delete_organization(organization_id: int, db: Db) -> None:
+def delete_organization(organization_id: RecordId, db: Db) -> None:
     organizations.remove(db, organization_id)

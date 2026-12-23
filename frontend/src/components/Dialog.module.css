@@ -19,7 +19,7 @@
   border-radius: 18px;
   background: var(--panel);
   box-shadow: 0 12px 40px rgb(7 59 76 / 14%);
-  animation: rise 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: rise 200ms var(--ease);
 }
 
 .dialog:focus {

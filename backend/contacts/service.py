@@ -3,10 +3,9 @@ from typing import Any
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend.core import clock
-from backend.core.errors import Invalid, NotFound
-from backend.core.tables import activities, contacts, deals
-from backend.core.tables import organizations as organizations_table
-from backend.organizations import service as organizations
+from backend.core.errors import NotFound
+from backend.core.links import check_links
+from backend.core.tables import activities, contacts, deals, organizations
 
 
 def _query():
@@ -16,10 +15,10 @@ def _query():
     )
     return select(
         contacts,
-        organizations_table.c.name.label("organization_name"),
+        organizations.c.name.label("organization_name"),
         deal_count.label("deal_count"),
         activity_count.label("activity_count"),
-    ).select_from(contacts.outerjoin(organizations_table))
+    ).select_from(contacts.outerjoin(organizations))
 
 
 def list_all(connection: Connection, organization_id: int | None = None) -> list[dict[str, Any]]:
@@ -36,23 +35,15 @@ def get(connection: Connection, contact_id: int) -> dict[str, Any]:
     return dict(row)
 
 
-def check_exists(connection: Connection, contact_id: int | None) -> None:
-    """For a deal or activity that's being linked to a contact."""
-    if contact_id is None:
-        return
-    if connection.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is None:
-        raise Invalid("contact_id", "This contact doesn't exist. They may have been deleted.")
-
-
 def add(connection: Connection, fields: dict[str, Any]) -> int:
-    organizations.check_exists(connection, fields.get("organization_id"))
+    check_links(connection, fields)
     values = {"status": "lead", **fields, "created_at": clock.now()}
     return connection.execute(insert(contacts).values(values)).inserted_primary_key[0]
 
 
 def edit(connection: Connection, contact_id: int, fields: dict[str, Any]) -> None:
     get(connection, contact_id)
-    organizations.check_exists(connection, fields.get("organization_id"))
+    check_links(connection, fields)
     if fields:
         connection.execute(update(contacts).where(contacts.c.id == contact_id).values(fields))
 

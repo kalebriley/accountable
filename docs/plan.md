@@ -4,7 +4,7 @@ How to build what [spec.md](spec.md) describes, to the [agreed design](https://c
 
 ## Files that change
 
-Everything is new except `docs/STATUS.md`, `docs/spec.md` if the build shows it's wrong, and `.gitignore` if a tool needs an entry. `README.md` and `course/` stay as they are.
+Everything is new except `docs/STATUS.md`, `AGENTS.md` for how to run the tests, `docs/spec.md` and `docs/intent.md` if the build shows they're wrong, and `.gitignore` if a tool needs an entry. `README.md` and `course/` stay as they are.
 
 ### Repo root
 
@@ -15,7 +15,7 @@ Everything is new except `docs/STATUS.md`, `docs/spec.md` if the build shows it'
 | `playwright.config.ts` | End-to-end settings: installed Chrome and four workers. Each worker has its own servers, ports and database, because one at a time took too long |
 
 - `npm run dev` uses `concurrently` to start the backend on `127.0.0.1:8000` and the frontend on `127.0.0.1:5173`. Stopping one stops both.
-- `npm test` runs pytest, Vitest and Playwright at the same time. All three always run to the end, and it fails if any test fails or a `.only` has been left in.
+- `npm test` runs pytest, Vitest and Playwright at the same time, with a check of the TypeScript types before Vitest. All three always run to the end, and it fails if any test or the type check fails, or a `.only` has been left in.
 - `npm run seed` runs `python -m backend.sample_data.seed` through uv.
 - Setup on a new computer is Node 24 or later, uv and Google Chrome (for the tests), then `npm install`, once. uv installs the Python packages the first time `npm run dev` runs.
 
@@ -25,20 +25,21 @@ One folder per area, and `core/` for what they share.
 
 | Path in `backend/` | Purpose |
 |---|---|
-| `main.py` | Creates the app, adds the routes, prepares the database at startup |
+| `main.py` | Creates the app, adds the routes, prepares the database at startup, and refuses requests made to any address but this computer's |
 | `core/config.py` | Database path, from `ACCOUNTABLE_DB` or `data/accountable.db` by default |
 | `core/db.py` | Engine, foreign keys on for every connection, one transaction per request |
-| `core/tables.py` | The four tables, with their constraints and delete rules. They stay together because they refer to each other |
+| `core/tables.py` | The four tables, with their constraints and delete rules, and the contact statuses and kinds of activity. They stay together because they refer to each other |
 | `core/fields.py` | The field checks that several areas share |
+| `core/links.py` | Checks that a record being linked to is there |
 | `core/errors.py` | 404s, and 422s as `{field, message}` in plain English |
-| `core/clock.py` | `now()` and `today()`, the only places the backend reads the clock |
+| `core/clock.py` | `now()` and `today()`, the only places the backend reads the clock, and the month arithmetic |
 | `core/health.py` | The health check |
 | `organizations/`, `contacts/`, `deals/`, `activities/`, `dashboard/` | In each, `routes.py` handles HTTP, `schemas.py` says what's accepted and returned, and `service.py` has the rules and queries |
 | `deals/stages.py` | Stage order, usual probabilities, open or closed, late, furthest stage |
 | `deals/board.py` | The order of the cards in each pipeline column |
 | `activities/stage_changes.py` | Writes a stage change to the timeline |
 | `sample_data/` | `data.py` has the sample records, and `seed.py` loads them and does the reset |
-| `tests/` | One test file per area, plus `conftest.py` with a new database for each test |
+| `tests/` | One test file for each kind of rule, such as deals, deleting or checks, plus `conftest.py` with a new database for each test |
 
 ### Frontend
 
@@ -48,10 +49,10 @@ One folder per area, and `core/` for what they share.
 | `src/main.tsx`, `src/App.tsx` | Fonts, providers and routes |
 | `src/styles/tokens.css`, `global.css` | Brand colors, stage colors, fonts, spacing and focus outline |
 | `src/api/` | Types, one `request` function, a file of queries and changes for each area, and `queries.ts` for what they share |
-| `src/lib/` | Formatting for money and dates, stage colors, expected revenue |
-| `src/components/` | Sidebar, page heading, panel, button, field, dialog, delete dialog, message, status chip, empty and error states |
-| `src/components/DataTable.tsx` | The one table used by all three lists: search, sort, pages |
-| `src/features/organizations/`, `contacts/`, `deals/` | List page, record page and form for each |
+| `src/lib/` | Formatting for money and dates, stage colors and usual probabilities, `useForm.ts` for what every form does, quick checks, linked records, and whether to reduce motion |
+| `src/components/` | Sidebar, page heading, panel, button, field, dialog, delete dialog, message, status chip, checkbox, figures that shrink to fit, empty and error states |
+| `src/components/ListPage.tsx`, `DataTable.tsx` | The one page and the one table used by all three lists: search, sort, pages, and the add, edit and delete dialogs |
+| `src/features/organizations/`, `contacts/`, `deals/` | For each, its columns for the list page, its record page and its form |
 | `src/features/activities/` | Timeline and activity form, shared by contacts and deals |
 | `src/features/pipeline/` | Board, column and card, `useHeldCard.ts` for moving a card by mouse or keyboard, `useBoard.ts` for saving moves, and `cardOrder.ts` for card order and totals |
 | `src/features/dashboard/` | The page, the two charts, funnel, open pipeline, follow-ups, recent activity |
@@ -79,7 +80,7 @@ Imports go one way, so a change to a page or route can't break the code beneath 
 
 | File | Covers |
 |---|---|
-| `e2e/support.ts` | Resets the test database before each test, and fails a test on any browser console error it hasn't said it expects |
+| `e2e/support.ts` | Resets the test database before each test, and fails a test on any browser console error it hasn't said it expects, or any request to another computer |
 | `e2e/servers.ts` | Starts, stops and restarts a backend and frontend, with their own ports and a new temporary database, for a worker or for one test |
 | `e2e/start.spec.ts` | First start, every section, restart, backend stopped. Uses `servers.ts` |
 | `e2e/organizations.spec.ts`, `contacts.spec.ts`, `deals.spec.ts` | Add, search, sort, edit, delete |
@@ -87,7 +88,7 @@ Imports go one way, so a change to a page or route can't break the code beneath 
 | `e2e/keyboard.spec.ts` | Dialogs hold the focus, and give it back |
 | `e2e/activities.spec.ts` | Timelines and follow-ups |
 | `e2e/dashboard.spec.ts` | Figures after changes |
-| `e2e/layout.spec.ts` | Every page and a form, at 14 window widths from 480 to 1920px: nothing overlaps, sticks out or splits a word. Uses `layoutProblems.ts` |
+| `e2e/layout.spec.ts` | Every page and a form, at 14 window widths from 480 to 1920px: nothing overlaps, sticks out or splits a word, even with the largest deal allowed. Uses `layoutProblems.ts` |
 | `e2e/motion.spec.ts` | Animations finish, and there are none when the computer is set to reduce motion |
 
 ### Libraries
@@ -183,13 +184,13 @@ Riskiest first.
 | **Dragging saves the wrong place.** Positions shift when a card leaves its column, and two quick drags can save out of order | Keep the order logic in one tested function on each side. Send moves one at a time, in order. After the last one, reload the board from the backend |
 | **A stage change overwrites something set by hand, or keeps something it shouldn't.** The edit form holds a probability and a close date whether or not the user touched them | The form sends only the fields the user changed, and the backend treats a field that was sent as deliberate. Choosing a stage in the form shows the new probability and date straight away, so what's saved is what was on screen |
 | **Dates are wrong by a day.** Times are in UTC, but "today", late and overdue are local | The backend decides what "today" is, in `clock.py`, and sends late and overdue as part of each record. The frontend never reads a plain date as a UTC time. Tests fix the clock just before and after midnight |
-| **Tests or a reset damage real data** | Tests always set `ACCOUNTABLE_DB` to a temporary file and use their own ports, from 8100 and 5273 up. The end-to-end setup refuses to run against the default database |
+| **Tests or a reset damage real data** | Tests always set `ACCOUNTABLE_DB` to a temporary file and use their own ports, from 8100 and 5273 up. The end-to-end tests refuse to reset a database outside the computer's temporary folder |
 | **Resetting while the app is open.** Windows won't delete a file that's in use | The reset empties and refills the tables in one transaction and leaves the file in place |
 | **New major versions behave differently from older examples** | Phase 1 proves the tools work together. If one doesn't, use its previous major version and note it here |
 | **dnd-kit's main packages haven't been released since December 2024** | They accept React 19, and the replacement, `@dnd-kit/react`, is still before version 1. Dragging stays inside `features/pipeline`, so it can be swapped later |
 | **The frontend opens before the backend is ready** | Show a loading state and try again for a few seconds before showing an error |
 | **Mac, Linux and Windows differ** | No shell syntax in the npm scripts, and paths built with `pathlib`. We can only test on this Mac, so Windows and Linux stay unproven until someone runs them there |
-| **Tests that cause an error on purpose fail the console check.** Chrome logs a console error for every failed request, including a 422 | A test names the errors it expects, by address and status or by failed connection, for that test only. Any other console error still fails it |
+| **Tests that cause an error on purpose fail the console check.** Chrome logs a console error for every failed request, including a 422 | A test names the errors it expects, by address and status, for that test only. Any other console error still fails it |
 | **Playwright keeps its servers running for the whole run**, so a test can't restart them without breaking others | Tests that need a new database, a restart or a stopped backend start their own servers with `e2e/servers.ts`, which always stops them afterwards, even if the test fails. It must work on Windows too, where stopping a process can leave its children running |
 | **The sample data makes tests brittle.** Its dates move every day | Backend tests make their own small sets of records. End-to-end tests look for what they added, or compare before and after |
 
