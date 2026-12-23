@@ -1,6 +1,6 @@
 import pytest
 
-from backend import deals
+from backend.deals import board as card_order
 
 USUAL = {"New": 10, "Qualified": 25, "Proposal": 50, "Negotiation": 75, "Won": 100, "Lost": 0}
 
@@ -147,7 +147,7 @@ def test_a_stage_change_that_fails_part_way_saves_nothing(api, monkeypatch):
     def fail(*_):
         raise RuntimeError("The disk is full")
 
-    monkeypatch.setattr(deals, "_place", fail)
+    monkeypatch.setattr(card_order, "place", fail)
     api.post(f"/deals/{deal['id']}/move", 500, stage="Won", position=0)
 
     assert api.get(f"/deals/{deal['id']}") == before

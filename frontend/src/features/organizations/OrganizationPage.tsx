@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { useOrganization } from "../../api/records";
+import { useOrganization } from "../../api/organizations";
 import type { OrganizationPage as Organization } from "../../api/types";
 import { Button } from "../../components/Button";
 import { StatusChip } from "../../components/Chip";

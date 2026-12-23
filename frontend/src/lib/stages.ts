@@ -11,7 +11,7 @@ const yellow = { color: "var(--marigold)", tint: "var(--marigold-tint)", text: "
 const orange = { color: "var(--coral)", tint: "var(--coral-tint)", text: "var(--coral-text)" };
 const blue = { color: "var(--cerulean)", tint: "var(--cerulean-tint)", text: "var(--cerulean-text)" };
 
-/** The usual probabilities match backend/stages.py, which is where the rules are. */
+/** The usual probabilities match backend/deals/stages.py, which is where the rules are. */
 export const STAGES: Record<Stage, Look & { probability: number; open: boolean }> = {
   New: { ...green, probability: 10, open: true },
   Qualified: { ...yellow, probability: 25, open: true },

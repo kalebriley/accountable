@@ -6,7 +6,7 @@ export { expect };
 
 /** Puts the test database back to the sample data, with the same command a user would run. */
 export function resetData(database: string) {
-  execFileSync("uv", ["run", "python", "-m", "backend.seed"], {
+  execFileSync("uv", ["run", "python", "-m", "backend.sample_data.seed"], {
     env: { ...process.env, ACCOUNTABLE_DB: database },
   });
 }

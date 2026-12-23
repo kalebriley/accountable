@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { Deal } from "../../api/types";
 import { deal } from "../../test-support";
-import { applyMove, arrowMove, changesNothing, column, columnTotals } from "./board";
+import { applyMove, arrowMove, changesNothing, column, columnTotals } from "./cardOrder";
 
 const TODAY = "2026-06-15";
 

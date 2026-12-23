@@ -1,4 +1,6 @@
-import { useDelete, useOrganizations, useSaveContact } from "../../api/records";
+import { useSaveContact } from "../../api/contacts";
+import { useOrganizations } from "../../api/organizations";
+import { useDelete } from "../../api/queries";
 import type { Contact } from "../../api/types";
 import { DeleteDialog } from "../../components/DeleteDialog";
 import { FormDialog } from "../../components/Dialog";

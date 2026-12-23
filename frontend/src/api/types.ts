@@ -1,4 +1,4 @@
-/** What the backend returns. These match backend/schemas.py. */
+/** What the backend returns. These match the schemas.py of each area in backend/. */
 
 export type Stage = "New" | "Qualified" | "Proposal" | "Negotiation" | "Won" | "Lost";
 export type Status = "lead" | "qualified" | "customer";

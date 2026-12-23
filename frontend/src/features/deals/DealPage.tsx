@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { useDeal } from "../../api/records";
+import { useDeal } from "../../api/deals";
 import type { DealPage as Deal, Stage } from "../../api/types";
 import { StageChip } from "../../components/Chip";
 import { Detail, RecordColumns } from "../../components/Details";

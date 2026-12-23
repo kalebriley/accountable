@@ -2,10 +2,10 @@ from typing import Any
 
 from sqlalchemy import Connection, delete, func, insert, select, update
 
-from backend import clock
-from backend.errors import Invalid, NotFound
-from backend.stages import OPEN_STAGES
-from backend.tables import contacts, deals, organizations
+from backend.core import clock
+from backend.core.errors import Invalid, NotFound
+from backend.core.tables import contacts, deals, organizations
+from backend.deals.stages import OPEN_STAGES
 
 
 def _query():

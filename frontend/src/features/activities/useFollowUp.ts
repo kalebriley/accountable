@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSaveActivity } from "../../api/records";
+import { useSaveActivity } from "../../api/activities";
 import type { Activity } from "../../api/types";
 import { useMessage } from "../../components/Message";
 

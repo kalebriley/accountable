@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { useContact } from "../../api/records";
+import { useContact } from "../../api/contacts";
 import type { ContactPage as Contact } from "../../api/types";
 import { StatusChip } from "../../components/Chip";
 import { Detail, RecordColumns } from "../../components/Details";

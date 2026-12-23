@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
-from backend import activities
-from backend.db import Db
-from backend.schemas import Activity, ActivityEdit, NewActivity
+from backend.activities import service as activities
+from backend.activities.schemas import Activity, ActivityEdit, NewActivity
+from backend.core.db import Db
 
 router = APIRouter(prefix="/activities")
 

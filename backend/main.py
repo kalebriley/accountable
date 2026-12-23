@@ -3,11 +3,16 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from backend import seed
-from backend.config import database_path
-from backend.db import open_database
-from backend.errors import add_error_handlers
-from backend.routes import activities, contacts, dashboard, deals, health, organizations
+from backend.activities import routes as activities
+from backend.contacts import routes as contacts
+from backend.core import health
+from backend.core.config import database_path
+from backend.core.db import open_database
+from backend.core.errors import add_error_handlers
+from backend.dashboard import routes as dashboard
+from backend.deals import routes as deals
+from backend.organizations import routes as organizations
+from backend.sample_data import seed
 
 
 @asynccontextmanager

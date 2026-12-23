@@ -16,25 +16,29 @@ Everything is new except `docs/STATUS.md`, `docs/spec.md` if the build shows it'
 
 - `npm run dev` uses `concurrently` to start the backend on `127.0.0.1:8000` and the frontend on `127.0.0.1:5173`. Stopping one stops both.
 - `npm test` runs pytest and Vitest at the same time, then Playwright. It fails if any of them fails.
-- `npm run seed` runs `python -m backend.seed` through uv.
+- `npm run seed` runs `python -m backend.sample_data.seed` through uv.
 - Setup on a new computer is Node 24 or later, uv and Google Chrome (for the tests), then `npm install`, once. uv installs the Python packages the first time `npm run dev` runs.
 
 ### Backend
 
-| File | Purpose |
+One folder per area, and `core/` for what they share.
+
+| Path in `backend/` | Purpose |
 |---|---|
-| `backend/main.py` | Creates the app, adds the routes, prepares the database at startup |
-| `backend/config.py` | Database path, from `ACCOUNTABLE_DB` or `data/accountable.db` by default |
-| `backend/db.py` | Engine, foreign keys on for every connection, one transaction per request |
-| `backend/tables.py` | The four tables, with their constraints and delete rules |
-| `backend/schemas.py` | What each route accepts and returns, and the checks in spec 1.9 |
-| `backend/errors.py` | 404s, and 422s as `{field, message}` in plain English |
-| `backend/clock.py` | `now()` and `today()`, the only places the backend reads the clock |
-| `backend/stages.py` | Stage order, usual probabilities, open or closed, late, furthest stage |
-| `backend/organizations.py`, `contacts.py`, `deals.py`, `activities.py`, `dashboard.py` | The rules and queries for each area |
-| `backend/routes/` | One thin file per area, which calls the functions above |
-| `backend/seed.py` | The sample data, and the reset |
-| `backend/tests/` | One test file per area, plus `conftest.py` with a new database for each test |
+| `main.py` | Creates the app, adds the routes, prepares the database at startup |
+| `core/config.py` | Database path, from `ACCOUNTABLE_DB` or `data/accountable.db` by default |
+| `core/db.py` | Engine, foreign keys on for every connection, one transaction per request |
+| `core/tables.py` | The four tables, with their constraints and delete rules. They stay together because they refer to each other |
+| `core/fields.py` | The field checks that several areas share |
+| `core/errors.py` | 404s, and 422s as `{field, message}` in plain English |
+| `core/clock.py` | `now()` and `today()`, the only places the backend reads the clock |
+| `core/health.py` | The health check |
+| `organizations/`, `contacts/`, `deals/`, `activities/`, `dashboard/` | In each, `routes.py` handles HTTP, `schemas.py` says what's accepted and returned, and `service.py` has the rules and queries |
+| `deals/stages.py` | Stage order, usual probabilities, open or closed, late, furthest stage |
+| `deals/board.py` | The order of the cards in each pipeline column |
+| `activities/stage_changes.py` | Writes a stage change to the timeline |
+| `sample_data/` | `data.py` has the sample records, and `seed.py` loads them and does the reset |
+| `tests/` | One test file per area, plus `conftest.py` with a new database for each test |
 
 ### Frontend
 
@@ -43,13 +47,13 @@ Everything is new except `docs/STATUS.md`, `docs/spec.md` if the build shows it'
 | `package.json`, `vite.config.ts`, `tsconfig.json`, `index.html` | Setup, with `/api` passed to the backend |
 | `src/main.tsx`, `src/App.tsx` | Fonts, providers and routes |
 | `src/styles/tokens.css`, `global.css` | Brand colors, stage colors, fonts, spacing and focus outline |
-| `src/api/` | Types, one `request` function, and the queries and changes for each area |
+| `src/api/` | Types, one `request` function, a file of queries and changes for each area, and `queries.ts` for what they share |
 | `src/lib/` | Formatting for money and dates, stage colors, expected revenue |
 | `src/components/` | Sidebar, page heading, panel, button, field, dialog, delete dialog, message, status chip, empty and error states |
 | `src/components/DataTable.tsx` | The one table used by all three lists: search, sort, pages |
 | `src/features/organizations/`, `contacts/`, `deals/` | List page, record page and form for each |
 | `src/features/activities/` | Timeline and activity form, shared by contacts and deals |
-| `src/features/pipeline/` | Board, column, card, and `board.ts` for card order and totals |
+| `src/features/pipeline/` | Board, column and card, `useHeldCard.ts` for moving a card by mouse or keyboard, `useBoard.ts` for saving moves, and `cardOrder.ts` for card order and totals |
 | `src/features/dashboard/` | The page, the two charts, funnel, open pipeline, follow-ups, recent activity |
 
 Unit tests sit beside the files they test, as `*.test.ts` or `*.test.tsx`.
@@ -128,7 +132,7 @@ Each phase ends with something that works and `npm test` passing. Then the agent
 
 ### Phase 5: pipeline
 
-1. Work out card order and totals in `board.ts`, with tests, before any dragging.
+1. Work out card order and totals in `cardOrder.ts`, with tests, before any dragging.
 2. Board, columns and cards.
 3. Dragging by mouse and keyboard, saving, and putting the card back if the save fails.
 4. **Add deal** in each column.
@@ -203,7 +207,7 @@ Riskiest first.
 - [x] `DataTable`: search ignores case, sort goes both ways with empty values last, pages, and nothing found
 - [x] Forms: only changed fields are sent, errors show beside their fields, and nothing typed is lost
 - [x] Choosing a stage updates the probability and close date shown
-- [x] `board.ts`: order and totals after every kind of move, and back to the start if a save fails
+- [x] `cardOrder.ts`: order and totals after every kind of move, and back to the start if a save fails
 - [x] Delete dialogs give the right numbers
 - [x] Empty lists, timelines and charts say so and offer the next step
 

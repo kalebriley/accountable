@@ -3,14 +3,16 @@ from typing import Any
 
 from sqlalchemy import Connection, delete, func, insert, select, update
 
-from backend import clock, contacts, organizations
-from backend.errors import Invalid, NotFound
-from backend.stages import USUAL_PROBABILITY, furthest, is_late, is_open
-from backend.tables import STAGE_CHANGE, activities, deals
-from backend.tables import contacts as contacts_table
-from backend.tables import organizations as organizations_table
-
-TOP = 0
+from backend.activities import stage_changes
+from backend.contacts import service as contacts
+from backend.core import clock
+from backend.core.errors import Invalid, NotFound
+from backend.core.tables import STAGE_CHANGE, activities, deals
+from backend.core.tables import contacts as contacts_table
+from backend.core.tables import organizations as organizations_table
+from backend.deals import board
+from backend.deals.stages import USUAL_PROBABILITY, furthest, is_late, is_open
+from backend.organizations import service as organizations
 
 
 def _query():
@@ -80,24 +82,6 @@ def _check_close_date(stage: str, close_date: date | None) -> None:
         raise Invalid("close_date", "A won or lost deal can't have a close date after today")
 
 
-def _column(connection: Connection, stage: str) -> list[int]:
-    query = select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id)
-    return list(connection.execute(query).scalars())
-
-
-def _renumber(connection: Connection, deal_ids: list[int]) -> None:
-    for position, deal_id in enumerate(deal_ids):
-        connection.execute(update(deals).where(deals.c.id == deal_id).values(position=position))
-
-
-def _place(connection: Connection, deal_id: int, position: int) -> None:
-    """Puts a deal at a place in its column, counted after it has been taken out of the column."""
-    stage = connection.execute(select(deals.c.stage).where(deals.c.id == deal_id)).scalar_one()
-    others = [each for each in _column(connection, stage) if each != deal_id]
-    others.insert(max(position, TOP), deal_id)
-    _renumber(connection, others)
-
-
 def add(connection: Connection, fields: dict[str, Any], when: datetime | None = None) -> int:
     when = when or clock.now()
     organizations.check_exists(connection, fields.get("organization_id"))
@@ -107,9 +91,9 @@ def add(connection: Connection, fields: dict[str, Any], when: datetime | None = 
     if not is_open(stage) and values.get("close_date") is None:
         values["close_date"] = clock.local_date(when)
     _check_close_date(stage, values.get("close_date"))
-    values |= {"furthest_stage": furthest("New", stage), "position": TOP, "created_at": when}
+    values |= {"furthest_stage": furthest("New", stage), "position": board.TOP, "created_at": when}
     deal_id = connection.execute(insert(deals).values(values)).inserted_primary_key[0]
-    _place(connection, deal_id, TOP)
+    board.place(connection, deal_id, board.TOP)
     return deal_id
 
 
@@ -137,20 +121,9 @@ def change_stage(
         values.setdefault("close_date", clock.local_date(when))
         _check_close_date(new_stage, values["close_date"])
     connection.execute(update(deals).where(deals.c.id == deal["id"]).values(values))
-    _renumber(connection, _column(connection, deal["stage"]))
-    _place(connection, deal["id"], position)
-    connection.execute(
-        insert(activities).values(
-            kind=STAGE_CHANGE,
-            deal_id=deal["id"],
-            description=f"Moved from {deal['stage']} to {new_stage}",
-            from_stage=deal["stage"],
-            to_stage=new_stage,
-            happened_at=when,
-            done=False,
-            created_at=when,
-        )
-    )
+    board.close_gap(connection, deal["stage"])
+    board.place(connection, deal["id"], position)
+    stage_changes.log(connection, deal["id"], deal["stage"], new_stage, when)
 
 
 def edit(connection: Connection, deal_id: int, fields: dict[str, Any]) -> None:
@@ -160,7 +133,7 @@ def edit(connection: Connection, deal_id: int, fields: dict[str, Any]) -> None:
     others = {name: value for name, value in fields.items() if name != "stage"}
     new_stage = fields.get("stage", deal["stage"])
     if new_stage != deal["stage"]:
-        change_stage(connection, deal, new_stage, TOP, others)
+        change_stage(connection, deal, new_stage, board.TOP, others)
     elif others:
         _check_close_date(deal["stage"], others.get("close_date", deal["close_date"]))
         connection.execute(update(deals).where(deals.c.id == deal_id).values(others))
@@ -172,11 +145,11 @@ def move(connection: Connection, deal_id: int, stage: str, position: int) -> lis
     if stage != deal["stage"]:
         change_stage(connection, deal, stage, position, {})
     else:
-        _place(connection, deal_id, position)
+        board.place(connection, deal_id, position)
     return list_all(connection, stages={deal["stage"], stage})
 
 
 def remove(connection: Connection, deal_id: int) -> None:
     deal = get(connection, deal_id)
     connection.execute(delete(deals).where(deals.c.id == deal_id))
-    _renumber(connection, _column(connection, deal["stage"]))
+    board.close_gap(connection, deal["stage"])

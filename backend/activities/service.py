@@ -2,11 +2,13 @@ from typing import Any
 
 from sqlalchemy import Connection, delete, insert, or_, select, update
 
-from backend import clock, contacts, deals
-from backend.errors import Invalid, NotFound
-from backend.tables import STAGE_CHANGE, activities
-from backend.tables import contacts as contacts_table
-from backend.tables import deals as deals_table
+from backend.contacts import service as contacts
+from backend.core import clock
+from backend.core.errors import Invalid, NotFound
+from backend.core.tables import STAGE_CHANGE, activities
+from backend.core.tables import contacts as contacts_table
+from backend.core.tables import deals as deals_table
+from backend.deals import service as deals
 
 
 def query():

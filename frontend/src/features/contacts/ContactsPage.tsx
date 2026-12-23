@@ -1,7 +1,7 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { useContacts } from "../../api/records";
+import { useContacts } from "../../api/contacts";
 import type { Contact, Status } from "../../api/types";
 import { Button } from "../../components/Button";
 import { StatusChip } from "../../components/Chip";

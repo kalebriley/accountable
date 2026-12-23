@@ -1,8 +1,10 @@
 from fastapi import APIRouter
 
-from backend import activities, contacts, deals
-from backend.db import Db
-from backend.schemas import Contact, ContactEdit, ContactPage, NewContact
+from backend.activities import service as activities
+from backend.contacts import service as contacts
+from backend.contacts.schemas import Contact, ContactEdit, ContactPage, NewContact
+from backend.core.db import Db
+from backend.deals import service as deals
 
 router = APIRouter(prefix="/contacts")
 

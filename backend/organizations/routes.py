@@ -1,8 +1,10 @@
 from fastapi import APIRouter
 
-from backend import contacts, deals, organizations
-from backend.db import Db
-from backend.schemas import NewOrganization, Organization, OrganizationEdit, OrganizationPage
+from backend.contacts import service as contacts
+from backend.core.db import Db
+from backend.deals import service as deals
+from backend.organizations import service as organizations
+from backend.organizations.schemas import NewOrganization, Organization, OrganizationEdit, OrganizationPage
 
 router = APIRouter(prefix="/organizations")
 

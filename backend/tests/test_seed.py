@@ -1,12 +1,12 @@
 from collections import Counter
 
 import pytest
-
-from backend import seed
-from backend.main import app
-from backend.stages import FUNNEL_STAGES
-from backend.tests.conftest import Api
 from fastapi.testclient import TestClient
+
+from backend.deals.stages import FUNNEL_STAGES
+from backend.main import app
+from backend.sample_data import seed
+from backend.tests.conftest import Api
 
 fill_for_real = seed.fill
 

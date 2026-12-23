@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-DEFAULT_DATABASE = Path(__file__).resolve().parent.parent / "data" / "accountable.db"
+DEFAULT_DATABASE = Path(__file__).resolve().parents[2] / "data" / "accountable.db"
 
 
 def database_path() -> Path:

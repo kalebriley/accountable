@@ -3,9 +3,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import insert
 from sqlalchemy.exc import IntegrityError
 
-from backend import clock
+from backend.core import clock
+from backend.core.tables import activities, deals
 from backend.main import app
-from backend.tables import activities, deals
 
 
 def test_changes_are_still_there_after_a_restart(api):

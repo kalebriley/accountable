@@ -1,4 +1,5 @@
-import { useDelete, useSaveActivity } from "../../api/records";
+import { useSaveActivity } from "../../api/activities";
+import { useDelete } from "../../api/queries";
 import type { Activity, ActivityKind } from "../../api/types";
 import { DeleteDialog } from "../../components/DeleteDialog";
 import { FormDialog } from "../../components/Dialog";

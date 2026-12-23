@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { Link } from "react-router";
-import { useDashboard } from "../../api/records";
+import { useDashboard } from "../../api/dashboard";
 import type { Activity, Dashboard } from "../../api/types";
 import { Button } from "../../components/Button";
 import { PageHeading } from "../../components/PageHeading";

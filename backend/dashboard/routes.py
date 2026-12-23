@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
-from backend import dashboard
-from backend.db import Db
-from backend.schemas import Dashboard
+from backend.core.db import Db
+from backend.dashboard import service as dashboard
+from backend.dashboard.schemas import Dashboard
 
 router = APIRouter(prefix="/dashboard")
 

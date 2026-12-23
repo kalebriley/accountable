@@ -21,7 +21,7 @@ export function columnTotals(cards: Deal[]) {
 }
 
 /**
- * What the board will be after a move. It follows the same rules as backend/deals.py, so the
+ * What the board will be after a move. It follows the same rules as backend/deals, so the
  * figures can change before the save has finished. `today` is a plain date.
  */
 export function applyMove(deals: Deal[], move: Move, today: string): Deal[] {

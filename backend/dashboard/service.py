@@ -5,8 +5,10 @@ from typing import Any
 
 from sqlalchemy import Connection
 
-from backend import activities, clock, deals
-from backend.stages import FUNNEL_STAGES, OPEN_STAGES, is_open
+from backend.activities import service as activities
+from backend.core import clock
+from backend.deals import service as deals
+from backend.deals.stages import FUNNEL_STAGES, OPEN_STAGES, is_open
 
 MONTHS_SHOWN = 12
 RECENT_ENTRIES = 5

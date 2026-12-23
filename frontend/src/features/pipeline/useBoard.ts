@@ -1,11 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useDeals } from "../../api/records";
-import { request } from "../../api/request";
+import { moveDeal, useDeals } from "../../api/deals";
 import type { Deal } from "../../api/types";
 import { useMessage } from "../../components/Message";
 import { toPlainDate } from "../../lib/format";
-import { applyMove, changesNothing, type Move } from "./board";
+import { applyMove, changesNothing, type Move } from "./cardOrder";
 
 const MOVES = ["pipeline moves"];
 
@@ -23,8 +22,7 @@ export function useBoard() {
     mutationKey: MOVES,
     // Moves with the same scope are sent one at a time, in order
     scope: { id: MOVES[0] },
-    mutationFn: ({ dealId, stage, position }: Move) =>
-      request<Deal[]>("POST", `/deals/${dealId}/move`, { stage, position }),
+    mutationFn: ({ dealId, stage, position }: Move) => moveDeal(dealId, stage, position),
     onSuccess: async (changed) => {
       // A list that was already on its way could be from before this move
       await queryClient.cancelQueries({ queryKey: ["deals"], exact: true });

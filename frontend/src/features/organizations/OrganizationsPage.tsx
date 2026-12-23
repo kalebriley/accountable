@@ -1,7 +1,7 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { useState } from "react";
 import { Link } from "react-router";
-import { useOrganizations } from "../../api/records";
+import { useOrganizations } from "../../api/organizations";
 import type { Organization } from "../../api/types";
 import { Button } from "../../components/Button";
 import { DataTable, type features } from "../../components/DataTable";

@@ -14,7 +14,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.types import TypeDecorator
 
-from backend.stages import STAGES
+from backend.deals.stages import STAGES
 
 STATUSES = ("lead", "qualified", "customer")
 ACTIVITY_KINDS = ("note", "call", "email")

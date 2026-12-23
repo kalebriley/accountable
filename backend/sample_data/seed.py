@@ -1,14 +1,21 @@
-"""Fills a new database with the sample data. `python -m backend.seed` resets one to it."""
+"""Fills a new database with the sample data. `python -m backend.sample_data.seed` resets one to it."""
 
 from calendar import monthrange
 from datetime import date, datetime, timedelta
 
 from sqlalchemy import Connection, Engine, delete, inspect
 
-from backend import activities, clock, contacts, deals, organizations
-from backend.config import database_path
-from backend.db import open_database
-from backend.sample_data import (
+from backend.activities import service as activities
+from backend.contacts import service as contacts
+from backend.core import clock
+from backend.core.config import database_path
+from backend.core.db import open_database
+from backend.core.tables import metadata
+from backend.deals import board
+from backend.deals import service as deals
+from backend.deals.stages import OPEN_STAGES
+from backend.organizations import service as organizations
+from backend.sample_data.data import (
     CLOSED_DEALS,
     CONTACT_ENTRIES,
     CONTACTS,
@@ -18,8 +25,6 @@ from backend.sample_data import (
     Entry,
     OpenDeal,
 )
-from backend.stages import OPEN_STAGES
-from backend.tables import metadata
 
 
 def prepare(engine: Engine) -> None:
@@ -139,7 +144,7 @@ def _add_closed(connection: Connection, deal: ClosedDeal, shared: dict) -> None:
 
 
 def _move(connection: Connection, deal_id: int, stage: str, when: datetime) -> None:
-    deals.change_stage(connection, deals.get(connection, deal_id), stage, deals.TOP, {}, when)
+    deals.change_stage(connection, deals.get(connection, deal_id), stage, board.TOP, {}, when)
 
 
 def main() -> None:

@@ -1,7 +1,7 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { useState } from "react";
 import { Link } from "react-router";
-import { useDeals } from "../../api/records";
+import { useDeals } from "../../api/deals";
 import type { Deal } from "../../api/types";
 import { Button } from "../../components/Button";
 import { CloseDate, StageChip } from "../../components/Chip";

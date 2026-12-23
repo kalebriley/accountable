@@ -1,6 +1,11 @@
-from datetime import date
+"""The stages of a deal, and the rules that depend on them (spec 1.4)."""
 
-from backend import clock
+from datetime import date
+from typing import Literal
+
+from backend.core import clock
+
+Stage = Literal["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
 
 USUAL_PROBABILITY = {
     "New": 10,
