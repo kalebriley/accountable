@@ -14,10 +14,13 @@ export function column(deals: Deal[], stage: Stage) {
 
 /** The figures of some deals, such as those in a column or all the open ones. */
 export function totals(cards: Deal[]) {
+  // Whole numbers until the end, as adding fractions gives a different total for each order
+  const open = cards.filter(({ stage }) => STAGES[stage].open);
+  const percents = open.reduce((sum, { value, probability }) => sum + value * probability, 0);
   return {
     count: cards.length,
     value: cards.reduce((sum, deal) => sum + deal.value, 0),
-    expected: cards.reduce((sum, deal) => sum + (deal.expected_revenue ?? 0), 0),
+    expected: percents / 100,
   };
 }
 

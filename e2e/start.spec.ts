@@ -97,3 +97,17 @@ test("a page from another address on this computer can't read or change anything
     expect(answer.headers()).not.toHaveProperty("access-control-allow-origin");
   }
 });
+
+test("a page left open overnight loads the new day's figures", async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 31, 23, 50) });
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Follow-ups" })).toBeVisible();
+  let loads = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/dashboard")) loads += 1;
+  });
+  await page.clock.runFor("05:00");
+  expect(loads).toBe(0);
+  await page.clock.runFor("10:00");
+  await expect.poll(() => loads).toBe(1);
+});

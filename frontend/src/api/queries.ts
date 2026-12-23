@@ -28,11 +28,20 @@ export function useSave<T>(kind: Kind) {
   });
 }
 
-export function useDelete(kind: Kind) {
+export interface Removal<T> {
+  id: number;
+  /** Is given the record as it is now, and throws an error to keep it. */
+  check: (latest: T) => void;
+}
+
+export function useDelete<T>(kind: Kind) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => request<void>("DELETE", `/${kind}/${id}`),
-    onSuccess: (_, id) => {
+    mutationFn: async ({ id, check }: Removal<T>) => {
+      check(await request<T>("GET", `/${kind}/${id}`));
+      await request<void>("DELETE", `/${kind}/${id}`);
+    },
+    onSuccess: (_, { id }) => {
       forget(queryClient, [kind, String(id)]);
       // Its own page may still be on screen for a moment, and must not be asked for again.
       return queryClient.invalidateQueries({

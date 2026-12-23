@@ -54,11 +54,20 @@ export function useForm<V extends Values>({ initial, check, save, onSaved }: Opt
     });
   }
 
+  /** Dates that are only partly filled in. The browser says they're empty, so `check` can't tell. */
+  function findIncomplete() {
+    const inputs = [...(formRef.current?.querySelectorAll("input") ?? [])];
+    const incomplete = inputs.filter(({ validity }) => validity.badInput);
+    return Object.fromEntries(
+      incomplete.map(({ name }) => [name, "Enter the whole date, or clear it"]),
+    ) as Errors<V>;
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (saving) return;
     setFormError(undefined);
-    const found = check(values);
+    const found = { ...findIncomplete(), ...check(values) };
     if (Object.values(found).some(Boolean)) return showErrors(found);
 
     setSaving(true);

@@ -1,4 +1,5 @@
 import { NavLink, Outlet, ScrollRestoration } from "react-router";
+import { useDailyRefresh } from "../lib/today";
 import { Icon, type IconName } from "./Icon";
 import styles from "./Layout.module.css";
 
@@ -10,7 +11,9 @@ const SECTIONS: { to: string; label: string; icon: IconName }[] = [
   { to: "/pipeline", label: "Pipeline", icon: "pipeline" },
 ];
 
+/** What's around every page. It stays open for as long as the app does. */
 export function Layout() {
+  useDailyRefresh();
   return (
     <div className={styles.layout}>
       <aside className={styles.sidebar}>

@@ -96,21 +96,21 @@ function checkTime(value: string) {
 }
 
 export function DeleteActivity({ activity, onClose }: { activity: Activity; onClose: () => void }) {
-  const consequences = [
-    activity.follow_up_date && "Its follow-up will be deleted too.",
-    `${activity.deal_name ?? activity.contact_name} will be kept.`,
-  ].filter(Boolean);
-
   return (
     <DeleteDialog
       kind="activity"
       name={`“${shorten(activity.description)}”`}
-      id={activity.id}
-      deletion={useDelete("activities")}
-      consequences={consequences.join(" ")}
+      record={activity}
+      deletion={useDelete<Activity>("activities")}
+      consequences={consequences}
       onClose={onClose}
     />
   );
+}
+
+function consequences(activity: Activity) {
+  const kept = `${activity.deal_name ?? activity.contact_name} will be kept.`;
+  return activity.follow_up_date ? `Its follow-up will be deleted too. ${kept}` : kept;
 }
 
 /** The start of a description, on one line and ending with a whole word. */

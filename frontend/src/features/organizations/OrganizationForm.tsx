@@ -58,24 +58,24 @@ interface DeleteOrganizationProps {
 }
 
 export function DeleteOrganization({ organization, ...props }: DeleteOrganizationProps) {
-  const { contact_count: contacts, deal_count: deals } = organization;
-  const linked = [
-    contacts && count(contacts, "contact"),
-    deals && count(deals, "deal"),
-  ].filter(Boolean);
-
   return (
     <DeleteDialog
       kind="organization"
       name={organization.name}
-      id={organization.id}
-      deletion={useDelete("organizations")}
-      consequences={
-        linked.length
-          ? `Its ${linked.join(" and ")} will be kept, with no organization.`
-          : "It has no contacts or deals."
-      }
+      record={organization}
+      deletion={useDelete<Organization>("organizations")}
+      consequences={consequences}
       {...props}
     />
   );
+}
+
+function consequences({ contact_count: contacts, deal_count: deals }: Organization) {
+  const linked = [
+    contacts && count(contacts, "contact"),
+    deals && count(deals, "deal"),
+  ].filter(Boolean);
+  return linked.length
+    ? `Its ${linked.join(" and ")} will be kept, with no organization.`
+    : "It has no contacts or deals.";
 }

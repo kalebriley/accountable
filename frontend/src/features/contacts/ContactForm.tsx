@@ -80,20 +80,22 @@ interface DeleteContactProps {
 }
 
 export function DeleteContact({ contact, ...props }: DeleteContactProps) {
-  const { deal_count: deals, activity_count: activities } = contact;
-  const consequences = [
-    deals && `Their ${count(deals, "deal")} will be kept, with no main contact.`,
-    activities && `Their ${count(activities, "activity", "activities")} will be deleted too.`,
-  ].filter(Boolean);
-
   return (
     <DeleteDialog
       kind="contact"
       name={contact.name}
-      id={contact.id}
-      deletion={useDelete("contacts")}
-      consequences={consequences.join(" ") || "They have no deals or activities of their own."}
+      record={contact}
+      deletion={useDelete<Contact>("contacts")}
+      consequences={consequences}
       {...props}
     />
   );
+}
+
+function consequences({ deal_count: deals, activity_count: activities }: Contact) {
+  const parts = [
+    deals && `Their ${count(deals, "deal")} will be kept, with no main contact.`,
+    activities && `Their ${count(activities, "activity", "activities")} will be deleted too.`,
+  ].filter(Boolean);
+  return parts.join(" ") || "They have no deals or activities of their own.";
 }

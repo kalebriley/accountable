@@ -138,25 +138,29 @@ interface DeleteDealProps {
 }
 
 export function DeleteDeal({ deal, ...props }: DeleteDealProps) {
+  return (
+    <DeleteDialog
+      kind="deal"
+      name={deal.name}
+      record={deal}
+      deletion={useDelete<Deal>("deals")}
+      consequences={consequences}
+      {...props}
+    />
+  );
+}
+
+function consequences(deal: Deal) {
   const { activity_count: activities, stage_change_count: changes } = deal;
   const deleted = [
     activities && count(activities, "activity", "activities"),
     changes && count(changes, "stage change"),
   ].filter(Boolean);
   const kept = [deal.organization_name, deal.contact_name].filter(Boolean);
-  const consequences = [
+  return [
     deleted.length ? `Its ${deleted.join(" and ")} will be deleted too.` : "It has no activities.",
     kept.length && `${kept.join(" and ")} will be kept.`,
-  ].filter(Boolean);
-
-  return (
-    <DeleteDialog
-      kind="deal"
-      name={deal.name}
-      id={deal.id}
-      deletion={useDelete("deals")}
-      consequences={consequences.join(" ")}
-      {...props}
-    />
-  );
+  ]
+    .filter(Boolean)
+    .join(" ");
 }

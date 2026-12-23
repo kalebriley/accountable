@@ -103,3 +103,8 @@ test("arrow keys stop at the edges, and fit shorter columns", () => {
   expect(arrowMove(board, at, "ArrowRight")).toEqual({ ...at, stage: "Qualified", position: 0 });
   expect(arrowMove(board, at, "x")).toBeUndefined();
 });
+
+test("expected revenue adds up the same in any order", () => {
+  const [a, b, c] = [101, 102, 102].map((value) => deal({ value, expected_revenue: value / 10 }));
+  for (const cards of [[a, b, c], [b, a, c], [b, c, a]]) expect(totals(cards).expected).toBe(30.5);
+});

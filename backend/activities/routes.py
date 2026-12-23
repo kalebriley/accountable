@@ -13,6 +13,11 @@ def add_activity(entered: NewActivity, db: Db):
     return activities.get(db, activities.add(db, entered.sent()))
 
 
+@router.get("/{activity_id}", response_model=Activity)
+def get_activity(activity_id: RecordId, db: Db):
+    return activities.get(db, activity_id)
+
+
 @router.patch("/{activity_id}", response_model=Activity)
 def edit_activity(activity_id: RecordId, entered: ActivityEdit, db: Db):
     activities.edit(db, activity_id, entered.sent())

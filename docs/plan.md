@@ -49,7 +49,7 @@ One folder per area, and `core/` for what they share.
 | `src/main.tsx`, `src/App.tsx` | Fonts, providers and routes |
 | `src/styles/tokens.css`, `global.css` | Brand colors, stage colors, fonts, spacing and focus outline |
 | `src/api/` | Types, one `request` function, a file of queries and changes for each area, and `queries.ts` for what they share |
-| `src/lib/` | Formatting for money and dates, stage colors and usual probabilities, `useForm.ts` for what every form does, quick checks, linked records, and whether to reduce motion |
+| `src/lib/` | Formatting for money and dates, stage colors and usual probabilities, `useForm.ts` for what every form does, quick checks, linked records, what day it is, and whether to reduce motion |
 | `src/components/` | Sidebar, page heading, panel, button, field, dialog, delete dialog, message, status chip, checkbox, figures that shrink to fit, empty and error states |
 | `src/components/ListPage.tsx`, `DataTable.tsx` | The one page and the one table used by all three lists: search, sort, pages, and the add, edit and delete dialogs |
 | `src/features/organizations/`, `contacts/`, `deals/` | For each, its columns for the list page, its record page and its form |

@@ -109,3 +109,42 @@ test("going back to a deleted deal never shows it", async ({ page, expectError }
   await expect(page.getByRole("heading", { name: "Warehouse scanning" })).toHaveCount(0);
   await expect(page.getByText("This deal doesn't exist.")).toBeVisible();
 });
+
+test("a delete asks again if what goes with it has changed", async ({ page, request }) => {
+  const added = await request.post("/api/deals", { data: { name: "Zebra signs", value: 1000, stage: "New" } });
+  const { id } = await added.json();
+  await page.goto("/deals");
+  await search(page, "zebra");
+  await button(page, "Delete Zebra signs").click();
+  await expect(dialog(page)).toContainText("It has no activities.");
+
+  // Such as in another window
+  const note = { deal_id: id, kind: "note", description: "Hi", happened_at: "2026-01-05T10:00:00Z" };
+  expect((await request.post("/api/activities", { data: note })).status()).toBe(201);
+  await button(page, "Delete deal").click();
+  await expect(dialog(page).getByRole("alert")).toContainText("This has changed");
+  await expect(dialog(page)).toContainText("Its 1 activity will be deleted too.");
+  expect((await request.get(`/api/deals/${id}`)).status()).toBe(200);
+
+  await button(page, "Delete deal").click();
+  await expect(page.getByText("Deal deleted")).toBeVisible();
+  expect((await request.get(`/api/deals/${id}`)).status()).toBe(404);
+});
+
+test("a date that's only partly filled in isn't saved as no date", async ({ page, request }) => {
+  const data = { name: "Zebra signs", value: 1000, stage: "New", close_date: "2030-03-15" };
+  const { id } = await (await request.post("/api/deals", { data })).json();
+  await page.goto(`/deals/${id}`);
+  await button(page, "Edit").click();
+  const date = page.getByLabel("Expected close date");
+  await date.focus();
+  await date.press("Backspace");
+  await button(page, "Save").click();
+  await expect(date).toHaveAccessibleDescription("Enter the whole date, or clear it");
+  expect((await (await request.get(`/api/deals/${id}`)).json()).close_date).toBe("2030-03-15");
+
+  await date.fill("");
+  await button(page, "Save").click();
+  await expect(page.getByText("Deal saved")).toBeVisible();
+  expect((await (await request.get(`/api/deals/${id}`)).json()).close_date).toBeNull();
+});

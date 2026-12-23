@@ -18,6 +18,7 @@ def test_editing_an_activity(api):
     assert (edited["kind"], edited["description"]) == ("email", "Wrote")
     assert edited["happened_at"] == "2026-06-14T09:00:00Z"
     assert edited["follow_up_date"] == "2026-06-20"
+    assert api.get(path) == edited
     api.patch(path, 422, deal_id=1)
 
 

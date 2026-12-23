@@ -91,7 +91,7 @@ Each page has edit and delete buttons. Deleting from a record's page returns to 
 
 ### 1.7 Deleting
 
-Every delete asks first, names the record (an activity by how its description starts) and says what happens to linked ones, with their numbers. Once it's confirmed, the dialog stays open until the delete has finished.
+Every delete asks first, names the record (an activity by how its description starts) and says what happens to linked ones, with their numbers. If that has changed by the time it's confirmed, such as in another window, nothing is deleted: the dialog shows what's true now and asks again. The dialog stays open until the delete has finished.
 
 | Deleted | Kept, and unlinked | Deleted with it |
 |---|---|---|
@@ -114,6 +114,8 @@ Every delete asks first, names the record (an activity by how its description st
 
 Months with no sales show as zero. Charts show exact figures on hover, and each has a text description for screen readers.
 
+A page left open past midnight loads the new day's figures by itself, on every page and not only the dashboard.
+
 ### 1.9 Checks on what's entered
 
 | Field | Rule |
@@ -126,6 +128,7 @@ Months with no sales show as zero. Charts show exact figures on hover, and each 
 | Close date | Optional for open deals. Required, and not after today, for Won and Lost |
 | Activity description | Required, up to 5,000 characters |
 | When it happened | Required, not in the future |
+| Dates | A date that's only partly filled in is refused, not saved as no date |
 
 The backend makes every check. The frontend repeats them only to give a quicker answer. Reading an amount as it was typed, with its `$` and commas, is the form's job: the backend takes a plain number.
 
@@ -207,7 +210,7 @@ JSON under `/api`. It only answers requests made to `127.0.0.1` or `localhost`, 
 | `GET, PATCH, DELETE /deals/{id}` | One with its timeline, edit, delete |
 | `POST /deals/{id}/move` | Move to a `stage` and `position`, returns the changed deals |
 | `POST /activities` | Log an activity |
-| `PATCH, DELETE /activities/{id}` | Edit or mark done, delete |
+| `GET, PATCH, DELETE /activities/{id}` | One, edit or mark done, delete |
 | `GET /dashboard` | Every dashboard figure, worked out by the backend |
 
 Lists return every record, and the browser searches, sorts and pages them. That suits one salesperson's few thousand records.

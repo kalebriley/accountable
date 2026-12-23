@@ -4,7 +4,8 @@ import type { Activity } from "../../api/types";
 import { Button, IconButton } from "../../components/Button";
 import { Checkbox } from "../../components/Checkbox";
 import { Panel } from "../../components/Panel";
-import { formatDate, formatDateTime, formatNearDate, toPlainDate } from "../../lib/format";
+import { formatDate, formatDateTime, formatNearDate } from "../../lib/format";
+import { useToday } from "../../lib/today";
 import { type About, ActivityForm, DeleteActivity, KINDS } from "./ActivityForm";
 import { ActivityIcon } from "./ActivityIcon";
 import styles from "./Timeline.module.css";
@@ -88,7 +89,7 @@ function Entry({ activity, fromDeal, onEdit, onDelete }: EntryProps) {
 
 function FollowUp({ activity, date }: { activity: Activity; date: string }) {
   const { done, setDone } = useFollowUp(activity);
-  const near = formatNearDate(date, toPlainDate(new Date()));
+  const near = formatNearDate(date, useToday());
   const day = near === "Today" || near === "Yesterday" ? near.toLowerCase() : formatDate(date);
   return (
     <label className={styles.followUp} data-overdue={activity.overdue && !done}>

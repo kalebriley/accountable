@@ -2,22 +2,23 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { useDelete } from "../api/queries";
-import { fakeBackend, laterAnswer, show } from "../test-support";
+import type { Deal } from "../api/types";
+import { deal, fakeBackend, laterAnswer, show } from "../test-support";
 import { DeleteDialog } from "./DeleteDialog";
 
 /** Starts a delete that waits for its answer. */
 async function startDeleting() {
   const { answer, give } = laterAnswer();
-  fakeBackend({ "DELETE /deals/1": answer });
+  fakeBackend({ "GET /deals/1": deal(), "DELETE /deals/1": answer });
   const [onClose, onDeleted] = [vi.fn(), vi.fn()];
   function Example() {
-    const deletion = useDelete("deals");
+    const deletion = useDelete<Deal>("deals");
     return (
       <DeleteDialog
         kind="deal"
         name="Website"
-        id={1}
-        consequences=""
+        record={deal()}
+        consequences={() => ""}
         {...{ deletion, onClose, onDeleted }}
       />
     );
