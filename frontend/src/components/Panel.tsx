@@ -14,7 +14,7 @@ interface PanelProps {
 
 export function Panel({ title, subtitle, label, action, style, children }: PanelProps) {
   return (
-    <section className={styles.panel} aria-label={label ?? title} style={style}>
+    <section className={styles.panel} data-action={!!action} aria-label={label ?? title} style={style}>
       {title && (
         <div className={styles.top}>
           <div className={styles.words}>

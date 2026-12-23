@@ -25,7 +25,7 @@ export function OrganizationForm({ organization, onClose }: OrganizationFormProp
       website: organization?.website ?? "",
       notes: organization?.notes ?? "",
     },
-    check: (values) => ({ name: checkName(values.name) }),
+    check: (values) => ({ name: checkName(values.name, "organization") }),
     save: async (values, touched) => {
       const fields = Object.fromEntries([...touched].map((name) => [name, values[name]]));
       await saving.mutateAsync({ id: organization?.id, fields });

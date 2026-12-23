@@ -10,7 +10,6 @@ body {
   color: var(--text);
   font-family: var(--sans);
   font-size: 15px;
-  -webkit-font-smoothing: antialiased;
 }
 
 h1,

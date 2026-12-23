@@ -52,7 +52,7 @@ export function DealForm({ deal, start = {}, onClose }: DealFormProps) {
   const form = useForm({
     initial,
     check: (values) => ({
-      name: checkName(values.name),
+      name: checkName(values.name, "deal"),
       value: checkValue(values.value),
       probability: checkProbability(values.probability),
     }),

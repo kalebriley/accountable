@@ -8,6 +8,11 @@
   background: var(--panel);
 }
 
+/* A button beside the title already makes room below it */
+.panel[data-action="true"] {
+  gap: 10px;
+}
+
 .top {
   display: flex;
   flex-wrap: wrap;

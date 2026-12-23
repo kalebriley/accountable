@@ -144,7 +144,7 @@ export function DataTable<T extends Named>(props: DataTableProps<T>) {
                         onClick={() => column.toggleSorting(sorted === "asc")}
                       >
                         <table.FlexRender header={header} />
-                        {sorted && <span aria-hidden="true">{sorted === "asc" ? "↑" : "↓"}</span>}
+                        <span aria-hidden="true">{sorted && (sorted === "asc" ? "↑" : "↓")}</span>
                       </button>
                     </th>
                   );

@@ -41,7 +41,7 @@ function ContactRecord({ contact }: { contact: Contact }) {
               <StatusChip status={contact.status} />
             </Detail>
             <Detail label="Email">{contact.email}</Detail>
-            <Detail label="Phone">
+            <Detail label="Phone" kind="phone">
               {contact.phone && <span className="mono">{contact.phone}</span>}
             </Detail>
             <Detail label="Job title">{contact.job_title}</Detail>

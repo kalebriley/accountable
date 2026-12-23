@@ -52,13 +52,13 @@ function OrganizationRecord({ organization }: { organization: Organization }) {
               )}
             </Detail>
             <Detail label="Industry">{organization.industry}</Detail>
-            <Detail label="Open deals">
+            <Detail label="Open deals" kind="money">
               <span className="mono">{money(organization.open_value)}</span>
             </Detail>
-            <Detail label="Won so far">
+            <Detail label="Won so far" kind="money">
               <span className="mono">{money(won)}</span>
             </Detail>
-            <Detail label="Notes">{organization.notes}</Detail>
+            <Detail label="Notes" kind="notes">{organization.notes}</Detail>
           </>
         }
       >
@@ -77,11 +77,11 @@ function OrganizationRecord({ organization }: { organization: Organization }) {
             columns={[
               {
                 header: "Name",
-                width: "24%",
+                width: "26%",
                 cell: (contact) => <Link to={`/contacts/${contact.id}`}>{contact.name}</Link>,
               },
-              { header: "Job title", width: "26%", cell: (contact) => contact.job_title },
-              { header: "Email", width: "32%", cell: (contact) => contact.email },
+              { header: "Job title", width: "28%", cell: (contact) => contact.job_title },
+              { header: "Email", width: "28%", cell: (contact) => contact.email },
               {
                 header: "Status",
                 width: "18%",

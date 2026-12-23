@@ -6,7 +6,7 @@ import styles from "./Details.module.css";
 export function RecordColumns({ details, children }: { details: ReactNode; children: ReactNode }) {
   return (
     <div className={styles.columns}>
-      <Panel title="Details" style={{ flex: "1 1 300px" }}>
+      <Panel title="Details" style={{ flex: "1 1 300px", gap: 20 }}>
         <dl className={styles.details}>{details}</dl>
       </Panel>
       <div className={styles.linked}>{children}</div>
@@ -14,11 +14,18 @@ export function RecordColumns({ details, children }: { details: ReactNode; child
   );
 }
 
-export function Detail({ label, children }: { label: string; children: ReactNode }) {
+interface DetailProps {
+  label: string;
+  /** What it is, when that changes how it looks. */
+  kind?: "money" | "phone" | "notes";
+  children: ReactNode;
+}
+
+export function Detail({ label, kind, children }: DetailProps) {
   return (
     <div>
       <dt>{label}</dt>
-      <dd>{children || <span className={styles.empty}>None</span>}</dd>
+      <dd data-kind={kind}>{children || <span className={styles.empty}>None</span>}</dd>
     </div>
   );
 }

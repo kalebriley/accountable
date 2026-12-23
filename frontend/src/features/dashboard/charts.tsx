@@ -9,6 +9,7 @@ import {
   ResponsiveContainer,
   Tooltip,
   XAxis,
+  type XAxisTickContentProps,
   YAxis,
 } from "recharts";
 import type { Dashboard } from "../../api/types";
@@ -17,16 +18,21 @@ import styles from "./Dashboard.module.css";
 
 type Months = Dashboard["months"];
 
-const HEIGHT = 262;
 const quietText = { fill: "var(--quiet-text)", fontSize: 12 };
 const strongText = { fill: "var(--text)", fontSize: 12, fontWeight: 600 };
 
+interface ChartProps {
+  description: string;
+  height: number;
+  children: React.ReactNode;
+}
+
 /** The picture is hidden from screen readers, which get every figure as text instead. */
-function Chart({ description, children }: { description: string; children: React.ReactNode }) {
+function Chart({ description, height, children }: ChartProps) {
   return (
     <div role="img" aria-label={description}>
       <div aria-hidden="true">
-        <ResponsiveContainer width="100%" height={HEIGHT}>
+        <ResponsiveContainer width="100%" height={height}>
           {children}
         </ResponsiveContainer>
       </div>
@@ -81,9 +87,17 @@ export function RevenueChart({ months }: { months: Months }) {
     );
   }
 
+  function monthLabel({ x, y, index, payload }: XAxisTickContentProps) {
+    return (
+      <text key={index} x={x} y={y} dy={6} textAnchor="middle" {...(index === last ? strongText : quietText)}>
+        {monthName(payload.value, "short")}
+      </text>
+    );
+  }
+
   return (
-    <Chart description={describe("Revenue won by month", months, figure)}>
-      <AreaChart data={months} margin={{ top: 28, right: 20, bottom: 0, left: 0 }} accessibilityLayer={false}>
+    <Chart height={247} description={describe("Revenue won by month", months, figure)}>
+      <AreaChart data={months} margin={{ top: 24, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
         <CartesianGrid vertical={false} stroke="var(--line)" />
         <XAxis
           dataKey="month"
@@ -91,12 +105,11 @@ export function RevenueChart({ months }: { months: Months }) {
           axisLine={false}
           tickLine={false}
           tickMargin={10}
-          padding={{ left: 22, right: 10 }}
-          tickFormatter={(month: string) => monthName(month, "short")}
-          tick={quietText}
+          padding={{ left: 22, right: 28 }}
+          tick={monthLabel}
         />
         <YAxis
-          width={52}
+          width={47}
           axisLine={false}
           tickLine={false}
           tickCount={5}
@@ -135,8 +148,8 @@ export function DealsChart({ months }: { months: Months }) {
   }));
 
   return (
-    <Chart description={describe("Deals won by month", months, figure)}>
-      <BarChart data={data} barCategoryGap="16%" margin={{ top: 28, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
+    <Chart height={237} description={describe("Deals won by month", months, figure)}>
+      <BarChart data={data} barCategoryGap="16%" margin={{ top: 38, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
         <XAxis
           dataKey="month"
           interval={0}

@@ -30,9 +30,9 @@ export function DealsPanel({ deals, start }: { deals: Deal[]; start: NewDeal }) 
             width: "36%",
             cell: (deal) => <Link to={`/deals/${deal.id}`}>{deal.name}</Link>,
           },
-          { header: "Stage", width: "20%", cell: (deal) => <StageChip stage={deal.stage} /> },
+          { header: "Stage", width: "22%", cell: (deal) => <StageChip stage={deal.stage} /> },
           { header: "Value", width: "18%", numeric: true, cell: (deal) => money(deal.value) },
-          { header: "Close date", width: "26%", cell: (deal) => <CloseDate deal={deal} /> },
+          { header: "Close date", width: "24%", cell: (deal) => <CloseDate deal={deal} /> },
         ]}
       />
       {adding && <DealForm start={start} onClose={() => setAdding(false)} />}

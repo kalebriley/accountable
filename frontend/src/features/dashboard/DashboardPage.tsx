@@ -180,7 +180,7 @@ function OpenPipeline({ stages }: { stages: Dashboard["open_pipeline"]["stages"]
               style={{ width: percent(expected_revenue, value), background: STAGES[stage].color }}
             />
           </div>
-          <span className={styles.note}>
+          <span className={styles.expected}>
             Expected <span className="mono">{money(expected_revenue)}</span>
           </span>
         </li>
@@ -212,7 +212,7 @@ function FollowUp({ activity, today }: { activity: Activity; today: string }) {
         <p>{activity.description}</p>
         <RecordLink activity={activity} />
       </div>
-      <span className={styles.day} data-overdue={activity.overdue} data-today={day === "Today"}>
+      <span className={styles.day} data-overdue={activity.overdue}>
         {activity.overdue ? `Overdue, ${day}` : day}
       </span>
     </li>

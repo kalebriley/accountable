@@ -7,6 +7,7 @@
 
 .table th,
 .table td {
+  box-sizing: content-box;
   padding: 7px 12px;
   border-bottom: 1px solid var(--line);
   text-align: left;
@@ -48,7 +49,18 @@
 
 /* The lists of deals and contacts on a record's page have no buttons to make their rows tall */
 .short tbody > tr > * {
-  height: 50px;
+  height: 36px;
+}
+
+/* Dates and phone numbers are a little smaller than the money beside them */
+.table td :global(.mono) {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* The deals list has room for its close dates to be larger */
+.list td > span > :global(.mono) {
+  font-size: 13.5px;
 }
 
 .sort {

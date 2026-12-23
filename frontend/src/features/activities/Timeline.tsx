@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import type { Activity } from "../../api/types";
 import { Button, IconButton } from "../../components/Button";
 import { Panel } from "../../components/Panel";
-import { formatDateTime, formatNearDate, toPlainDate } from "../../lib/format";
+import { formatDate, formatDateTime, formatNearDate, toPlainDate } from "../../lib/format";
 import { type About, ActivityForm, DeleteActivity, KINDS } from "./ActivityForm";
 import { ActivityIcon } from "./ActivityIcon";
 import styles from "./Timeline.module.css";
@@ -87,11 +87,12 @@ function Entry({ activity, fromDeal, onEdit, onDelete }: EntryProps) {
 
 function FollowUp({ activity, date }: { activity: Activity; date: string }) {
   const { done, setDone } = useFollowUp(activity);
-  const day = formatNearDate(date, toPlainDate(new Date())).replace("Today", "today");
+  const near = formatNearDate(date, toPlainDate(new Date()));
+  const day = near === "Today" || near === "Yesterday" ? near.toLowerCase() : formatDate(date);
   return (
     <label className={styles.followUp} data-overdue={activity.overdue && !done}>
       <input type="checkbox" checked={done} onChange={(event) => setDone(event.target.checked)} />
-      Follow up {day.replace("Yesterday", "yesterday")}
+      Follow up {day}
       {activity.overdue && !done && ", overdue"}
     </label>
   );

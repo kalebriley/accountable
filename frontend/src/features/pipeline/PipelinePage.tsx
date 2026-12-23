@@ -16,7 +16,7 @@ export function PipelinePage() {
   const totals = deals && openTotals(deals);
 
   return (
-    <>
+    <div className={styles.page}>
       <PageHeading title="Pipeline" subtitle="Drag a card to change its stage or its place.">
         {totals && (
           <dl className={styles.totals}>
@@ -33,7 +33,7 @@ export function PipelinePage() {
         {() => <Board deals={deals ?? []} today={today} onMove={save} onAdd={setAddingTo} />}
       </Loaded>
       {addingTo && <DealForm start={{ stage: addingTo }} onClose={() => setAddingTo(undefined)} />}
-    </>
+    </div>
   );
 }
 

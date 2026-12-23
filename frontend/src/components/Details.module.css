@@ -37,6 +37,18 @@
   white-space: pre-line;
 }
 
+.details dd[data-kind="money"] {
+  font-weight: 600;
+}
+
+.details dd[data-kind="notes"] {
+  font-weight: 400;
+}
+
+.details dd[data-kind="phone"] > span {
+  font-size: 14px;
+}
+
 .empty {
   color: var(--quiet-text);
   font-weight: 400;

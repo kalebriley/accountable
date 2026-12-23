@@ -50,7 +50,7 @@ function DealRecord({ deal }: { deal: Deal }) {
             </Detail>
             {deal.contact_id && <Detail label="Email">{deal.contact_email}</Detail>}
             <Detail label="Added">
-              <span className="mono">{formatDate(toPlainDate(new Date(deal.created_at)))}</span>
+              {formatDate(toPlainDate(new Date(deal.created_at)))}
             </Detail>
           </>
         }
@@ -85,7 +85,7 @@ function Progress({ deal }: { deal: Deal }) {
   const furthest = STAGE_NAMES.indexOf(deal.furthest_stage);
 
   return (
-    <Panel label="Stage">
+    <Panel label="Stage" style={{ gap: 22 }}>
       <div className={styles.figures}>
         {figures.map(({ label, figure }) => (
           <div key={label}>

@@ -36,7 +36,7 @@ export function ContactForm({ contact, organization, onClose }: ContactFormProps
       phone: contact?.phone ?? "",
       status: contact?.status ?? "lead",
     },
-    check: (values) => ({ name: checkName(values.name) }),
+    check: (values) => ({ name: checkName(values.name, "contact") }),
     save: async (values, touched) => {
       const parsed = { ...values, organization_id: toId(values.organization_id) };
       const fields = contact

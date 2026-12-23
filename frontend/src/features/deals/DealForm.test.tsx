@@ -95,7 +95,7 @@ test("problems show beside their fields, and nothing typed is lost", async () =>
 
   await userEvent.type(field("Value in US dollars"), "lots");
   await save("Add deal");
-  expect(field("Name")).toHaveAccessibleDescription("Enter a name");
+  expect(field("Name")).toHaveAccessibleDescription("Enter a name for the deal");
   expect(field("Name")).toHaveFocus();
   expect(field("Value in US dollars")).toHaveAccessibleDescription(/whole dollars/);
   expect(field("Value in US dollars")).toHaveValue("lots");

@@ -1,7 +1,7 @@
 /** Quick checks on what's typed. The backend makes the real ones (spec 1.9). */
 
-export function checkName(name: string) {
-  return name.trim() ? undefined : "Enter a name";
+export function checkName(name: string, what: string) {
+  return name.trim() ? undefined : `Enter a name for the ${what}`;
 }
 
 /** Reads "$18,000" as 18000. Returns undefined if it isn't a whole number. */
