@@ -1,5 +1,9 @@
 """Each row of the table in spec 1.7."""
 
+import pytest
+
+from backend.tests.conftest import Api, open_app
+
 
 def test_deleting_an_organization_keeps_and_unlinks_its_contacts_and_deals(api):
     organization = api.organization()
@@ -73,3 +77,23 @@ def test_deleting_something_that_isnt_there(api):
         answer = api.delete(f"/{kind}s/99", 404)
         assert answer == {"message": f"This {kind} doesn't exist. It may have been deleted."}
     api.delete("/activities/99", 404)
+
+
+@pytest.mark.parametrize("area", ["organizations", "contacts", "deals", "activities"])
+def test_a_deleted_records_id_is_never_used_again(api, area):
+    """Or a page left open on the old record could change or delete the new one."""
+
+    def add(to: Api):
+        if area == "activities":
+            return to.activity(deal_id=to.deal()["id"])
+        return getattr(to, area.removesuffix("s"))()
+
+    old = add(api)
+    path = f"/{area}/{old['id']}"
+    api.delete(path)
+    with open_app() as restarted:
+        replacement = add(Api(restarted))
+    assert replacement["id"] > old["id"]
+    api.delete(path, 404)
+    api.patch(path, 404)
+    api.delete(f"/{area}/{replacement['id']}")

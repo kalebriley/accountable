@@ -1,5 +1,5 @@
 /** The queries and changes that work the same way for every kind of record. */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "./request";
 
 type Kind = "organizations" | "contacts" | "deals" | "activities";
@@ -32,10 +32,25 @@ export function useDelete(kind: Kind) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => request<void>("DELETE", `/${kind}/${id}`),
-    onSuccess: (_, id) =>
+    onSuccess: (_, id) => {
+      forget(queryClient, [kind, String(id)]);
       // Its own page may still be on screen for a moment, and must not be asked for again.
-      queryClient.invalidateQueries({
+      return queryClient.invalidateQueries({
         predicate: ({ queryKey }) => !(queryKey[0] === kind && queryKey[1] === String(id)),
-      }),
+      });
+    },
+  });
+}
+
+/** Drops a deleted record from memory, once nothing on screen is showing it. */
+function forget(queryClient: QueryClient, queryKey: string[]) {
+  const cache = queryClient.getQueryCache();
+  const query = cache.find({ queryKey });
+  if (!query) return;
+  if (query.getObserversCount() === 0) return cache.remove(query);
+  const stop = cache.subscribe((event) => {
+    if (event.query !== query || query.getObserversCount() > 0) return;
+    stop();
+    cache.remove(query);
   });
 }

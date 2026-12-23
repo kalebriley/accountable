@@ -76,7 +76,7 @@ Each page has edit and delete buttons. Deleting from a record's page returns to 
 - A card can be dragged to any place in any column, by mouse or keyboard, and stays there after a refresh and a restart.
 - Moving a card within its column changes only its place.
 - The top of the board shows the total value and expected revenue of open deals. Each column shows its number of deals, value and expected revenue.
-- Figures change as soon as the card is dropped, before the save finishes. If the save fails, the card goes back and a message says why.
+- Figures change as soon as the card is dropped, before the save finishes. If the save fails, the card goes back and a message says why. Any moves still waiting to be saved are undone too.
 - Each column has an **Add deal** button that opens the form with that stage chosen. The new card goes to the top of the column.
 - A deal whose stage changes in the edit form also goes to the top of its new column.
 
@@ -84,14 +84,14 @@ Each page has edit and delete buttons. Deleting from a record's page returns to 
 
 - An activity belongs to one contact or one deal. It's logged from that record's page.
 - It has a type (note, call or email), a description, and when it happened, which starts as now. A follow-up date is optional.
-- A follow-up can be marked done, and undone, from the dashboard or the timeline. Giving it a new date makes it one to do again.
+- A follow-up can be marked done, and undone, from the dashboard or the timeline. Giving it a new date makes it one to do again. On the dashboard, where it leaves the list, a message names it and offers **Undo** for a few seconds.
 - A follow-up due today or later is upcoming. One due before today is overdue. It stays on the dashboard until it's done, even if its deal has closed.
 - Timelines run newest first. A contact's timeline also includes the activities and stage changes of the deals where they're the main contact, labelled with the deal's name.
 - Stage changes are written by the app and can't be edited or deleted on their own.
 
 ### 1.7 Deleting
 
-Every delete asks first, names the record (an activity by how its description starts) and says what happens to linked ones, with their numbers.
+Every delete asks first, names the record (an activity by how its description starts) and says what happens to linked ones, with their numbers. Once it's confirmed, the dialog stays open until the delete has finished.
 
 | Deleted | Kept, and unlinked | Deleted with it |
 |---|---|---|
@@ -119,7 +119,7 @@ Months with no sales show as zero. Charts show exact figures on hover, and each 
 | Field | Rule |
 |---|---|
 | Name | Required, up to 200 characters, not just spaces |
-| Deal value | Required, whole dollars, from 0 to $1,000,000,000,000 |
+| Deal value | Required, whole dollars, from 0 to $1,000,000,000,000. A `$` and commas between thousands are accepted, but not commas anywhere else, such as `12,50` |
 | Probability | Whole number from 0 to 100 |
 | Email | Optional. If given, looks like an email address |
 | Website | Optional. `https://` is added if missing. Only `http` and `https` links are accepted |
@@ -127,7 +127,7 @@ Months with no sales show as zero. Charts show exact figures on hover, and each 
 | Activity description | Required, up to 5,000 characters |
 | When it happened | Required, not in the future |
 
-The backend makes every check. The frontend repeats them only to give a quicker answer.
+The backend makes every check. The frontend repeats them only to give a quicker answer. Reading an amount as it was typed, with its `$` and commas, is the form's job: the backend takes a plain number.
 
 ## 2. Screen design
 
@@ -143,7 +143,7 @@ This is the agreed design for the MVP. It has nine screens: Dashboard, Pipeline,
   - Below 1150px: the sidebar shrinks to icons, and the dashboard's four figures become two rows of two.
   - Panels sit under each other, and a deal's figures and the sales funnel's labels rearrange, when they run out of room.
   - Below 480px, which includes phones: not in the MVP. The page keeps its 480px layout and scrolls sideways.
-- **Fonts**: Instrument Sans for headings and text. JetBrains Mono for money, phone numbers, percentages and the dates in tables, cards and a deal's figures. Dates that are part of a sentence or a small note, such as when an activity happened, use Instrument Sans. Instrument Serif only for the line under the dashboard's heading.
+- **Fonts**: Instrument Sans for headings and text. JetBrains Mono for money, counts, phone numbers, percentages and the dates in tables, cards and a deal's figures. Those that are part of a sentence or a small note, such as when an activity happened or "92% of value", use Instrument Sans. Instrument Serif only for the line under the dashboard's heading.
 - **Motion**: quick and quiet, and it never makes anyone wait. Each page's parts ease in, the charts draw themselves once, a pipeline card tilts when lifted and glides into place, and a follow-up is crossed out before it goes. Nothing repeats or loops.
 - **Primary button**: Sea Green with Midnight text, one per screen area.
 
@@ -188,6 +188,7 @@ One SQLite file, ignored by git, with foreign keys turned on.
 | `activities` | `id`, `kind`, `contact_id`, `deal_id`, `description`, `from_stage`, `to_stage`, `happened_at`, `follow_up_date`, `done`, `created_at` |
 
 - `activities.kind` is `note`, `call`, `email` or `stage_change`. Exactly one of `contact_id` and `deal_id` is set.
+- A deleted record's `id` is never used again, even after a reset, so a page left open on it can't change another record.
 - Deleting an organization or contact sets the links to it to null. Deleting a contact or deal deletes its own activities. The database enforces both.
 - `value` is a whole number of dollars. `position` is the card's place in its column, counted from 0. A move renumbers the columns it touches in the same transaction.
 - Times are stored in UTC and shown in local time. Close and follow-up dates have no time.

@@ -20,6 +20,7 @@ The MVP is built and checked: dashboard, organizations, contacts, deals and pipe
 - [x] Narrow windows: the app works from 480px wide, and `e2e/layout.spec.ts` checks it. Phones still need a design of their own
 - [x] Motion: small animations on every page, off when the computer is set to reduce motion
 - [x] Review: the whole branch was reviewed against [REVIEW.md](REVIEW.md), and everything it found is fixed, with a test for each bug
+- [x] Pull request feedback: six bugs fixed, each with a test: reused IDs, mistyped amounts, closing a dialog during a delete, no undo on the dashboard, deleted records remembered, and moves waiting behind a failed one. These changes were reviewed too
 
 Next: nothing is planned. It has only been run on a Mac, so Windows and Linux are still to be tried.
 

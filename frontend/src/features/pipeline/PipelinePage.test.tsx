@@ -1,7 +1,8 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { expect, test } from "vitest";
-import { deal, fakeBackend, show } from "../../test-support";
+import { deal, fakeBackend, laterAnswer, show } from "../../test-support";
 import { PipelinePage } from "./PipelinePage";
 
 const first = deal({ id: 1, name: "First", position: 0 });
@@ -74,4 +75,49 @@ test("each column adds a deal to its own stage", async () => {
   await userEvent.click(await screen.findByRole("button", { name: "Add deal to Proposal" }));
   expect(screen.getByLabelText("Stage")).toHaveValue("Proposal");
   expect(screen.getByLabelText("Probability (%)")).toHaveValue("50");
+});
+
+test("when a save fails, the moves waiting behind it are taken back too", async () => {
+  const saving = laterAnswer();
+  const backend = fakeBackend({
+    "GET /deals": [first, second],
+    "POST /deals/1/move": saving.answer,
+    "POST /deals/2/move": [],
+  });
+  show(<PipelinePage />);
+  await pressOn("First", " {ArrowRight} ");
+  await pressOn("First", " {ArrowRight} ");
+  await pressOn("Second", " {ArrowRight} ");
+  expect([cards("New"), cards("Qualified"), cards("Proposal")]).toEqual([[], ["Second"], ["First"]]);
+
+  saving.give(new Response("no", { status: 500 }));
+  expect(await screen.findByText(/Your last 3 moves were undone/)).toBeInTheDocument();
+  expect([cards("New"), cards("Qualified"), cards("Proposal")]).toEqual([["First", "Second"], [], []]);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(backend.changes()).toEqual([
+    { call: "POST /deals/1/move", body: { stage: "Qualified", position: 0 } },
+  ]);
+});
+
+test("moves still being saved are kept when the page is left and opened again", async () => {
+  const saving = laterAnswer();
+  fakeBackend({ "GET /deals": [first, second], "POST /deals/1/move": saving.answer });
+  function Pages() {
+    const [open, setOpen] = useState(true);
+    return (
+      <>
+        <button onClick={() => setOpen(!open)}>Leave or return</button>
+        {open && <PipelinePage />}
+      </>
+    );
+  }
+  show(<Pages />);
+  await pressOn("First", " {ArrowRight} ");
+  await userEvent.dblClick(screen.getByRole("button", { name: "Leave or return" }));
+  expect([cards("New"), cards("Qualified")]).toEqual([["Second"], ["First"]]);
+  await pressOn("Second", " {ArrowRight} ");
+
+  saving.give(new Response("no", { status: 500 }));
+  expect(await screen.findByText(/Your last 2 moves were undone/)).toBeInTheDocument();
+  await waitFor(() => expect([cards("New"), cards("Qualified")]).toEqual([["First", "Second"], []]));
 });

@@ -7,7 +7,7 @@ import { DeleteDialog } from "../../components/DeleteDialog";
 import { FormDialog } from "../../components/Dialog";
 import { Fields, SelectField, TextField } from "../../components/Field";
 import { useMessage } from "../../components/Message";
-import { checkName, checkProbability, checkValue, parsePercent, parseWhole } from "../../lib/checks";
+import { checkName, checkProbability, checkValue, parseDollars, parsePercent } from "../../lib/checks";
 import { count, toPlainDate } from "../../lib/format";
 import { type LinkedRecord, linkOptions, toId } from "../../lib/links";
 import { STAGE_NAMES, STAGES } from "../../lib/stages";
@@ -65,7 +65,7 @@ export function DealForm({ deal, start = {}, onClose }: DealFormProps) {
         ...values,
         organization_id: toId(values.organization_id),
         contact_id: toId(values.contact_id),
-        value: parseWhole(values.value),
+        value: parseDollars(values.value),
         probability: parsePercent(values.probability),
         close_date: values.close_date || null,
       };

@@ -1,8 +1,16 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import { Button } from "./Button";
 import { Icon } from "./Icon";
 import styles from "./Message.module.css";
 
-type ShowMessage = (text: string, kind?: "done" | "problem") => void;
+interface Message {
+  text: string;
+  kind: "done" | "problem";
+  /** Adds an Undo button. */
+  undo?: () => void;
+}
+
+type ShowMessage = (text: string, kind?: Message["kind"], undo?: Message["undo"]) => void;
 
 const MessageContext = createContext<ShowMessage>(() => {});
 
@@ -10,12 +18,14 @@ const MessageContext = createContext<ShowMessage>(() => {});
 export const useMessage = () => useContext(MessageContext);
 
 export function MessageProvider({ children }: { children: ReactNode }) {
-  const [message, setMessage] = useState<{ text: string; kind: "done" | "problem" }>();
-  const show = useCallback<ShowMessage>((text, kind = "done") => setMessage({ text, kind }), []);
+  const [message, setMessage] = useState<Message>();
+  const show = useCallback<ShowMessage>((text, kind = "done", undo) => setMessage({ text, kind, undo }), []);
 
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => setMessage(undefined), message.kind === "done" ? 4000 : 9000);
+    // Longer when there's more to read or something to do
+    const isShort = message.kind === "done" && !message.undo;
+    const timer = setTimeout(() => setMessage(undefined), isShort ? 4000 : 9000);
     return () => clearTimeout(timer);
   }, [message]);
 
@@ -28,6 +38,17 @@ export function MessageProvider({ children }: { children: ReactNode }) {
           <div className={styles.message} data-kind={message.kind}>
             <Icon name={message.kind === "done" ? "check" : "alert"} size={18} />
             {message.text}
+            {message.undo && (
+              <Button
+                look="plain"
+                onClick={() => {
+                  setMessage(undefined);
+                  message.undo?.();
+                }}
+              >
+                Undo
+              </Button>
+            )}
           </div>
         )}
       </div>

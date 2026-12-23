@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./support";
 
 /** How many animations haven't finished, whether they were started by CSS or by code. */
@@ -14,9 +14,16 @@ const longest = (page: Page) =>
 const firstFollowUp = (page: Page) =>
   page.getByRole("region", { name: "Follow-ups" }).getByRole("listitem").first();
 
-for (const path of ["/", "/pipeline", "/deals/1"]) {
-  test(`${path} moves when it opens, and soon settles`, async ({ page }) => {
-    await page.goto(path);
+/** Pages that move, and how to find their addresses. */
+const PAGES: Record<string, (request: APIRequestContext) => string | Promise<string>> = {
+  "the dashboard": () => "/",
+  "the pipeline": () => "/pipeline",
+  "a deal": async (request) => `/deals/${(await (await request.get("/api/deals")).json())[0].id}`,
+};
+
+for (const [name, address] of Object.entries(PAGES)) {
+  test(`${name} moves when it opens, and soon settles`, async ({ page, request }) => {
+    await page.goto(await address(request));
     await expect.poll(() => moving(page), { intervals: [10] }).toBeGreaterThan(0);
     await expect(page.getByRole("region").first()).toBeVisible();
     await expect.poll(() => moving(page), { timeout: 2500 }).toBe(0);
@@ -49,9 +56,9 @@ test("a follow-up is crossed out before it goes, and the others stay", async ({ 
   const name = (await firstFollowUp(page).getByRole("paragraph").textContent())!;
 
   await firstFollowUp(page).getByRole("checkbox").click();
-  await expect(page.getByText(name)).toHaveCSS("text-decoration-line", "line-through");
+  await expect(all.getByText(name)).toHaveCSS("text-decoration-line", "line-through");
   await expect(all).toHaveCount(before - 1);
-  await expect(page.getByText(name)).toHaveCount(0);
+  await expect(all.getByText(name)).toHaveCount(0);
 });
 
 test("two follow-ups ticked quickly both leave from where they were", async ({ page }) => {
@@ -79,11 +86,11 @@ test("two follow-ups ticked quickly both leave from where they were", async ({ p
 test.describe("with the computer set to reduce motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-  test("nothing moves", async ({ page }) => {
-    for (const path of ["/", "/pipeline", "/deals/1"]) {
-      await page.goto(path);
+  test("nothing moves", async ({ page, request }) => {
+    for (const [name, address] of Object.entries(PAGES)) {
+      await page.goto(await address(request));
       await expect(page.getByRole("region").first()).toBeVisible();
-      expect(await longest(page), path).toBeLessThan(1);
+      expect(await longest(page), name).toBeLessThan(1);
     }
   });
 

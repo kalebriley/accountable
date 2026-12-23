@@ -59,7 +59,7 @@ interface FollowUpProps {
 }
 
 function FollowUp({ activity, today, leaving, onDone }: FollowUpProps) {
-  const { done, setDone } = useFollowUp(activity);
+  const { done, setDone } = useFollowUp(activity, { offerUndo: true });
   const day = formatNearDate(activity.follow_up_date ?? today, today);
   return (
     <li className={styles.item} data-leaving={leaving}>

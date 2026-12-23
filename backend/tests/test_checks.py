@@ -94,6 +94,8 @@ def test_an_activitys_description_and_time(api):
     assert message(add(description=" "), "description") == "Enter a description"
     assert message(add(description="a" * 5001), "description") == "Use 5,000 characters or fewer"
     assert message(add(happened_at=None), "happened_at") == "Enter when it happened"
+    too_early = add(happened_at="0001-01-01T00:00:00+14:00")
+    assert message(too_early, "happened_at") == "Enter a date and time"
     # Noon in New York is 16:00 in UTC
     future = add(happened_at="2026-06-15T16:01:00Z")
     assert message(future, "happened_at") == "This can't be in the future"

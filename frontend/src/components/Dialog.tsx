@@ -6,11 +6,13 @@ import styles from "./Dialog.module.css";
 interface DialogProps {
   title: string;
   onClose: () => void;
+  /** Keeps it open while something is finishing. */
+  busy?: boolean;
   children: ReactNode;
 }
 
 /** A dialog over the page. Radix holds the focus, and closes it with Escape. */
-export function Dialog({ title, onClose, children }: DialogProps) {
+export function Dialog({ title, onClose, busy = false, children }: DialogProps) {
   const [opener] = useState(() => document.activeElement);
 
   /** Gives the focus back to what opened this, or to the page if that has been deleted. */
@@ -21,7 +23,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
   }
 
   return (
-    <Radix.Root open onOpenChange={(open) => !open && onClose()}>
+    <Radix.Root open onOpenChange={(open) => !open && !busy && onClose()}>
       <Radix.Portal>
         <Radix.Overlay className={styles.overlay}>
           <Radix.Content
@@ -45,7 +47,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
   );
 }
 
-interface FormDialogProps extends DialogProps {
+interface FormDialogProps extends Omit<DialogProps, "busy"> {
   submitLabel: string;
   form: {
     formError?: string;

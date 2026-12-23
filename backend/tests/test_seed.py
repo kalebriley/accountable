@@ -19,6 +19,12 @@ def everything(api):
     return [api.get("/organizations"), api.get("/contacts"), api.get("/deals"), timelines]
 
 
+def without_ids(found):
+    if isinstance(found, list):
+        return [without_ids(each) for each in found]
+    return {name: value for name, value in found.items() if name != "id" and not name.endswith("_id")}
+
+
 def test_it_has_what_the_spec_asks_for(filled, api):
     organizations, contacts, deals, timelines = everything(api)
     assert len(organizations) >= 12
@@ -86,9 +92,12 @@ def test_an_emptied_database_isnt_filled_again(filled, api):
 def test_the_reset_brings_back_the_sample_data_while_the_app_is_open(filled, api, capsys):
     original = everything(api)
     api.delete("/organizations/1")
-    api.deal(name="Extra")
+    extra = api.deal(name="Extra")
     seed.main()
-    assert everything(api) == original
+    restored = everything(api)
+    assert without_ids(restored) == without_ids(original)
+    # A page left open on a record from before the reset can't change a new one
+    assert min(deal["id"] for deal in restored[2]) > extra["id"]
     assert "reset" in capsys.readouterr().out
 
 

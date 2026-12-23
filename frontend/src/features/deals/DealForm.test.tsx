@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { toPlainDate } from "../../lib/format";
-import { contact, deal, fakeBackend, organization, refuse, show } from "../../test-support";
+import { contact, deal, fakeBackend, laterAnswer, organization, refuse, show } from "../../test-support";
 import { DealForm, DeleteDeal } from "./DealForm";
 
 const onClose = vi.fn();
@@ -108,11 +108,8 @@ test("a new deal saves the close date on screen when its stage changes", async (
 });
 
 test("a save that finishes after its form was closed doesn't close another one", async () => {
-  let finish = () => {};
-  const saved = new Promise<Response>((resolve) => {
-    finish = () => resolve(Response.json(deal()));
-  });
-  fakeBackend({ ...lists, "PATCH /deals/1": () => saved });
+  const saved = laterAnswer();
+  fakeBackend({ ...lists, "PATCH /deals/1": saved.answer });
   function Page() {
     const [open, setOpen] = useState(true);
     return open ? <DealForm deal={deal()} onClose={() => (onClose(), setOpen(false))} /> : <p>Closed</p>;
@@ -122,7 +119,7 @@ test("a save that finishes after its form was closed doesn't close another one",
   await save("Save");
   await userEvent.keyboard("{Escape}");
   expect(onClose).toHaveBeenCalledTimes(1);
-  finish();
+  saved.give(Response.json(deal()));
   expect(await screen.findByText("Deal saved")).toBeInTheDocument();
   expect(onClose).toHaveBeenCalledTimes(1);
 });

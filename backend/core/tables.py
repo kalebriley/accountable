@@ -37,6 +37,10 @@ class UtcDateTime(TypeDecorator):
 
 metadata = MetaData()
 
+# With this, SQLite never gives a deleted record's ID to a new one. Otherwise a page that was left
+# open on the old record could change or delete the new one.
+NEVER_REUSE_IDS = {"sqlite_autoincrement": True}
+
 organizations = Table(
     "organizations",
     metadata,
@@ -46,6 +50,7 @@ organizations = Table(
     Column("industry", String),
     Column("notes", String),
     Column("created_at", UtcDateTime, nullable=False),
+    **NEVER_REUSE_IDS,
 )
 
 contacts = Table(
@@ -59,6 +64,7 @@ contacts = Table(
     Column("organization_id", ForeignKey("organizations.id", ondelete="SET NULL"), index=True),
     Column("status", String, nullable=False),
     Column("created_at", UtcDateTime, nullable=False),
+    **NEVER_REUSE_IDS,
 )
 contacts.append_constraint(CheckConstraint(contacts.c.status.in_(get_args(Status)), name="known_status"))
 
@@ -76,6 +82,7 @@ deals = Table(
     Column("close_date", Date),
     Column("position", Integer, nullable=False),
     Column("created_at", UtcDateTime, nullable=False),
+    **NEVER_REUSE_IDS,
 )
 deals.append_constraint(CheckConstraint(deals.c.stage.in_(STAGES), name="known_stage"))
 deals.append_constraint(CheckConstraint(deals.c.value >= 0, name="value_not_negative"))
@@ -97,6 +104,7 @@ activities = Table(
     Column("follow_up_date", Date),
     Column("done", Boolean, nullable=False),
     Column("created_at", UtcDateTime, nullable=False),
+    **NEVER_REUSE_IDS,
 )
 activities.append_constraint(
     CheckConstraint(activities.c.kind.in_((*get_args(ActivityKind), STAGE_CHANGE)), name="known_kind")

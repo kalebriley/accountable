@@ -36,6 +36,7 @@ test("the reset command brings back the sample data while the app is open", asyn
   await page.goto("/organizations");
   await button(page, "Delete Calder Logistics").click();
   await button(page, "Delete organization").click();
+  await expect(page.getByText("Organization deleted")).toBeVisible();
   await expect(row(page, "Calder Logistics")).toHaveCount(0);
   resetData(servers.database);
   await page.reload();
@@ -61,6 +62,7 @@ testWithOwnServers("a new database has sample data, and changes last after a res
   await expect(page.getByText("Organization added")).toBeVisible();
   await button(page, "Delete Juniper Foods").click();
   await button(page, "Delete organization").click();
+  await expect(page.getByText("Organization deleted")).toBeVisible();
   await expect(row(page, "Juniper Foods")).toHaveCount(0);
 
   await servers.stopBackend();
@@ -86,4 +88,12 @@ testWithOwnServers("says when the backend has stopped, and recovers", async ({ p
   await expect(page.getByText("1 to 12 of 24")).toBeVisible();
   await search(page, "elena");
   expect(await names(page)).toEqual(["Elena Sorokin"]);
+});
+
+test("a page from another address on this computer can't read or change anything", async ({ request }) => {
+  const headers = { Origin: "http://localhost:3000", "Access-Control-Request-Method": "DELETE" };
+  for (const method of ["GET", "OPTIONS"]) {
+    const answer = await request.fetch("/api/deals", { method, headers });
+    expect(answer.headers()).not.toHaveProperty("access-control-allow-origin");
+  }
 });

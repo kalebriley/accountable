@@ -101,3 +101,24 @@ test("a funnel stage goes from its own share to the next one's", () => {
   expect(funnelPath(1, 0.92, 0.5)).toMatch(/^M146 8 C211 8 211 50 286 50 L286 150 .* 146 192 Z$/);
   expect(funnelPath(0, 0, 0)).toContain("M2 99");
 });
+
+test("a follow-up marked done can be undone", async () => {
+  const waiting = activity({ follow_up_date: "2026-12-16", overdue: true });
+  let done = false;
+  const backend = fakeBackend({
+    "GET /dashboard": () => dashboard({ follow_ups: done ? [] : [waiting] }),
+    "PATCH /activities/1": () => {
+      done = !done;
+      return { ...waiting, done };
+    },
+  });
+  show(<DashboardPage />);
+  await userEvent.click(await screen.findByRole("checkbox", { name: "Mark done: Spoke to Sam" }));
+  await screen.findByText(/^Nothing to follow up/);
+  expect(screen.getByText("“Spoke to Sam” is done")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+
+  expect(await screen.findByRole("checkbox", { name: "Mark done: Spoke to Sam" })).not.toBeChecked();
+  expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
+  expect(backend.changes().map(({ body }) => body)).toEqual([{ done: true }, { done: false }]);
+});

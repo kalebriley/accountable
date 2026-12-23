@@ -1,6 +1,6 @@
 """What the activity routes accept and return, and the checks on what's entered."""
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel
@@ -11,14 +11,18 @@ from backend.core.tables import ActivityKind
 from backend.deals.stages import Stage
 
 
-def _not_in_the_future(value: datetime) -> datetime:
+def _in_the_past(value: datetime) -> datetime:
     if value > clock.now():
         raise ValueError("This can't be in the future")
-    return value
+    try:
+        return value.astimezone(UTC)
+    except OverflowError:
+        # In UTC, it would be before the year 1
+        raise ValueError("Enter a date and time") from None
 
 
 Description = Annotated[str, required_text("Enter a description", 5000)]
-PastTime = Annotated[AwareDatetime, AfterValidator(_not_in_the_future)]
+PastTime = Annotated[AwareDatetime, AfterValidator(_in_the_past)]
 
 
 class ActivityEdit(Entered):

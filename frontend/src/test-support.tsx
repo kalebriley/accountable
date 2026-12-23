@@ -28,6 +28,15 @@ export function fakeBackend(answers: Answers) {
   return { changes: () => calls.filter(({ call }) => !call.startsWith("GET")) };
 }
 
+/** An answer for `fakeBackend` that doesn't come until the test gives it. */
+export function laterAnswer() {
+  let give = (_: Response) => {};
+  const answer = new Promise<Response>((resolve) => {
+    give = resolve;
+  });
+  return { answer: () => answer, give };
+}
+
 export function refuse(field: string, message: string) {
   return Response.json({ errors: [{ field, message }] }, { status: 422 });
 }

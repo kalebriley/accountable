@@ -11,6 +11,8 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,
+    // Or a page from anything else running on this computer could read and change the data
+    cors: false,
     proxy: { "/api": backendUrl },
   },
   test: {

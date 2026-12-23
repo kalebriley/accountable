@@ -25,6 +25,21 @@
   color: var(--sea-green);
 }
 
+.message button {
+  margin: -6px -10px -6px auto;
+  color: #ffffff;
+  text-decoration: underline;
+  pointer-events: auto;
+}
+
+.message button:hover:enabled {
+  background: rgb(255 255 255 / 12%);
+}
+
+.message button:focus-visible {
+  outline-color: #ffffff;
+}
+
 .message[data-kind="problem"] {
   background: var(--raspberry-text);
 }

@@ -196,7 +196,7 @@ Riskiest first.
 
 ### Decided against
 
-- **Alembic for database changes.** There's only one version of the database so far. Add it with the first change to the tables after the MVP.
+- **Alembic for database changes.** The tables changed once before the MVP was merged, so that IDs are never reused. The one database made before that was upgraded by hand. Any other from before then has to be deleted, and is made again when the app starts. Add Alembic with the first change to the tables after the MVP.
 - **Fractional card positions.** Renumbering a column is simpler, and columns are short.
 - **Searching and sorting in the backend.** The spec has the browser do it.
 - **A test-only reset route.** The tests run the same reset command as the user.
