@@ -8,6 +8,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/TECH_STACK.md`: the stack
 - `docs/BRAND.md`: the look, for UI work
 - `docs/STATUS.md`: what's done so far
+- `docs/REVIEW.md`: how changes are reviewed before they merge
 
 Update `docs/STATUS.md` when you finish a piece of work
 
