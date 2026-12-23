@@ -15,7 +15,7 @@ Everything is new except `docs/STATUS.md`, `docs/spec.md` if the build shows it'
 | `playwright.config.ts` | End-to-end settings: installed Chrome and four workers. Each worker has its own servers, ports and database, because one at a time took too long |
 
 - `npm run dev` uses `concurrently` to start the backend on `127.0.0.1:8000` and the frontend on `127.0.0.1:5173`. Stopping one stops both.
-- `npm test` runs pytest and Vitest at the same time, then Playwright. It fails if any of them fails.
+- `npm test` runs pytest, Vitest and Playwright at the same time. All three always run to the end, and it fails if any test fails or a `.only` has been left in.
 - `npm run seed` runs `python -m backend.sample_data.seed` through uv.
 - Setup on a new computer is Node 24 or later, uv and Google Chrome (for the tests), then `npm install`, once. uv installs the Python packages the first time `npm run dev` runs.
 
